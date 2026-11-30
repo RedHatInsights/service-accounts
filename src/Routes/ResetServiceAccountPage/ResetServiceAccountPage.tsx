@@ -117,7 +117,10 @@ const ResetServiceAccountPage = () => {
       satError={isSat ? satError : undefined}
     />
   ) : (
-    <ServiceAccountNameSecretModal serviceAccount={mutation.data} />
+    <ServiceAccountNameSecretModal
+      serviceAccount={mutation.data}
+      onClose={() => navigate(mergeToBasename({ pathname: '', search }))}
+    />
   );
 };
 

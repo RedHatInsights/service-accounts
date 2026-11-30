@@ -12,7 +12,9 @@ type CleanupState = {
 
 const test = base.extend<{ satCleanup: CleanupState }>({
   satCleanup: [
-    async (_fixtures, use) => {
+    // Playwright requires object destructuring for fixture dependencies.
+    // eslint-disable-next-line no-empty-pattern
+    async ({}, use) => {
       const state: CleanupState = { deleted: false };
       await use(state);
 
@@ -222,7 +224,9 @@ test.describe('Service access token - authenticated journey', () => {
       'stage needs an ordinary service account fixture'
     ).toBeVisible();
     await expect(rows.first().getByRole('cell').nth(2)).not.toBeEmpty();
-    await expect(rows.first()).not.toContainText('Token');
+    await expect(
+      rows.first().locator('.pf-v6-c-label').getByText('Token', { exact: true })
+    ).toHaveCount(0);
     await expect(page).toHaveURL(/type=service_account/);
   });
 });
