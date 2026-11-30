@@ -387,7 +387,13 @@ export const ServiceAccountsTable: FunctionComponent<
           sa.type === 'service_access_token'
             ? 'reset-service-access-token-button'
             : 'reset-credentials-service-account-button',
-        onClick: () => navigate(mergeToBasename(`reset/${sa.id}`)),
+        onClick: () =>
+          navigate(
+            mergeToBasename({
+              pathname: `reset/${sa.id}`,
+              search: searchParams.toString(),
+            })
+          ),
       };
       return sa.type === 'service_access_token'
         ? [reset]
@@ -401,7 +407,7 @@ export const ServiceAccountsTable: FunctionComponent<
             },
           ];
     },
-    [canChange, navigate, intl]
+    [canChange, navigate, intl, searchParams]
   );
 
   const rows: DataViewTr[] = useMemo(
