@@ -141,6 +141,7 @@ export const ResetModal: VoidFunctionComponent<ResetModalProps> = ({
             <AppLink {...props} to={{ pathname: '', search }} />
           )}
           isDisabled={isSat && isResetting}
+          isAriaDisabled={isSat && isResetting}
           ouiaId="resetmodal-cancel-button"
         >
           {intl.formatMessage(messages.cancelButton)}
