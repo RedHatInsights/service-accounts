@@ -1,4 +1,5 @@
 import { test as base, expect } from '@playwright/test';
+import type { Page } from '@playwright/test';
 import { SERVICE_ACCOUNTS_URL, ensureLoggedIn } from './test-utils';
 
 process.env.PLAYWRIGHT_NO_COPY_PROMPT = '1';
@@ -71,6 +72,13 @@ const test = base.extend<{ satCleanup: CleanupState }>({
 // Credential dialogs and SSO responses must never enter CI artifacts.
 test.use({ trace: 'off', screenshot: 'off', video: 'off' });
 
+async function openServiceAccountsPage(page: Page, search = '') {
+  await page.goto(`${SERVICE_ACCOUNTS_URL}${search}`);
+  await expect(
+    page.locator('[data-ouia-component-id="service-accounts-page-title"]')
+  ).toBeVisible({ timeout: 30000 });
+}
+
 test.describe('Service access token - authenticated journey', () => {
   test.beforeEach(async ({ page }) => {
     if (!process.env.E2E_USER || !process.env.E2E_PASSWORD) {
@@ -104,7 +112,7 @@ test.describe('Service access token - authenticated journey', () => {
       }
     });
 
-    await page.goto(SERVICE_ACCOUNTS_URL);
+    await openServiceAccountsPage(page);
     await expect(
       page.getByRole('button', { name: 'Create new' }),
       'SAT flag or create permission unavailable in stage'
@@ -145,7 +153,7 @@ test.describe('Service access token - authenticated journey', () => {
     const filters = `?name=${encodeURIComponent(
       name
     )}&type=service_access_token`;
-    await page.goto(`${SERVICE_ACCOUNTS_URL}${filters}`);
+    await openServiceAccountsPage(page, filters);
     await expect(row).toBeVisible();
     await expect(row).toContainText('Token');
     await expect(row).toContainText(description);
@@ -190,7 +198,7 @@ test.describe('Service access token - authenticated journey', () => {
       .check();
     await replacement.getByRole('button', { name: 'Close' }).click();
     await expect(page).toHaveURL(/type=service_access_token/);
-    await page.goto(`${SERVICE_ACCOUNTS_URL}${filters}`);
+    await openServiceAccountsPage(page, filters);
     await expect(row).toBeVisible();
 
     await openAction('Delete service access token');
@@ -214,7 +222,7 @@ test.describe('Service access token - authenticated journey', () => {
   test('keeps ordinary service accounts visible in the type-filtered list', async ({
     page,
   }) => {
-    await page.goto(`${SERVICE_ACCOUNTS_URL}?type=service_account`);
+    await openServiceAccountsPage(page, '?type=service_account');
     const table = page.getByRole('table', {
       name: 'List of created service accounts',
     });
