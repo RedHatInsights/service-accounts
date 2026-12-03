@@ -878,7 +878,7 @@ export const KeepFiltersAcrossServiceAccountActions: Story = {
       })
     );
     expect(canvas.queryByText('data-pipeline')).not.toBeInTheDocument();
-    await userEvent.click(reset.getByRole('button', { name: 'Cancel' }));
+    await userEvent.click(reset.getByRole('link', { name: 'Cancel' }));
     await waitForModalClose();
 
     const updatedButtons = canvas
@@ -1023,7 +1023,7 @@ export const ResetServiceAccessTokenJourney: Story = {
       secondConfirmation.queryByDisplayValue(/^new-secret-/)
     ).not.toBeInTheDocument();
     await userEvent.click(
-      secondConfirmation.getByRole('button', { name: 'Cancel' })
+      secondConfirmation.getByRole('link', { name: 'Cancel' })
     );
   },
 };

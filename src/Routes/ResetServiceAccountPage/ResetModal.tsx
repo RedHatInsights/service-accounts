@@ -13,8 +13,8 @@ import {
 import React, { VoidFunctionComponent } from 'react';
 import { FormattedMessage, defineMessages, useIntl } from 'react-intl';
 import { AppLink } from '../../shared/AppLink';
-import { appendTo, mergeToBasename } from '../../shared/utils';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { appendTo } from '../../shared/utils';
+import { useLocation } from 'react-router-dom';
 
 const messages = defineMessages({
   title: {
@@ -79,7 +79,6 @@ export const ResetModal: VoidFunctionComponent<ResetModalProps> = ({
   isSat = false,
   satError,
 }) => {
-  const navigate = useNavigate();
   const { search } = useLocation();
   const intl = useIntl();
   const title = intl.formatMessage(isSat ? messages.satTitle : messages.title);
@@ -90,11 +89,7 @@ export const ResetModal: VoidFunctionComponent<ResetModalProps> = ({
       isOpen={true}
       ouiaId={'modal-reset-service-account'}
       appendTo={appendTo}
-      onClose={
-        isSat && isResetting
-          ? undefined
-          : () => navigate(mergeToBasename({ pathname: '', search }))
-      }
+      onClose={isSat && isResetting ? undefined : onClose}
     >
       <ModalHeader title={title} />
       <ModalBody>

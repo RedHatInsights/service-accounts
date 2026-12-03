@@ -20,7 +20,7 @@ const ResetServiceAccountPage = () => {
   const queryClient = useQueryClient();
   const isSatEnabled = useFlag('platform.service-accounts.sat');
   const returnToList = () =>
-    navigate(mergeToBasename({ pathname: '', search: location.search }));
+    navigate(mergeToBasename({ pathname: '', search }));
 
   const query = useQuery({
     queryKey: ['service-account', clientId],
