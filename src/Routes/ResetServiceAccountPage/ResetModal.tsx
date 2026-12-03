@@ -66,6 +66,7 @@ export type ResetModalProps = {
   name: string | undefined;
   isResetting: boolean;
   onConfirm: () => void;
+  onClose: () => void;
   isSat?: boolean;
   satError?: 'request' | 'unexpected' | 'missingUsername';
 };
@@ -74,6 +75,7 @@ export const ResetModal: VoidFunctionComponent<ResetModalProps> = ({
   name,
   isResetting,
   onConfirm,
+  onClose,
   isSat = false,
   satError,
 }) => {

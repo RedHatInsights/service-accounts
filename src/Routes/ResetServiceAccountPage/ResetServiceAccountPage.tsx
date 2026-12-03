@@ -19,6 +19,8 @@ const ResetServiceAccountPage = () => {
   const { search } = useLocation();
   const queryClient = useQueryClient();
   const isSatEnabled = useFlag('platform.service-accounts.sat');
+  const returnToList = () =>
+    navigate(mergeToBasename({ pathname: '', search: location.search }));
 
   const query = useQuery({
     queryKey: ['service-account', clientId],
@@ -115,6 +117,7 @@ const ResetServiceAccountPage = () => {
       onConfirm={onConfirm}
       isSat={isSat}
       satError={isSat ? satError : undefined}
+      onClose={returnToList}
     />
   ) : (
     <ServiceAccountNameSecretModal
