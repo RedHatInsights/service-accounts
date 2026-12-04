@@ -55,6 +55,7 @@ import { SortByField, SortOrder } from '../../shared/fetchServiceAccounts';
 import {
   DEFAULT_SORT_FIELD,
   DEFAULT_SORT_ORDER,
+  ENABLE_TYPE_FILTER,
   FILTER_DEBOUNCE_MS,
   OUIA_ID,
   PER_PAGE_OPTIONS,
@@ -196,6 +197,7 @@ export const ServiceAccountsTable: FunctionComponent<
   const isSortingEnabled = useFlag('platform.service-accounts.sorting');
   const isFilteringEnabled = useFlag('platform.service-accounts.filtering');
   const isSatEnabled = useFlag('platform.service-accounts.sat');
+  const isTypeFilterEnabled = isSatEnabled && ENABLE_TYPE_FILTER;
 
   const [isOrgAdmin, setIsOrgAdmin] = useState<boolean | undefined>();
   const [isRbacAdmin, setIsRbacAdmin] = useState<boolean | undefined>();
@@ -265,10 +267,10 @@ export const ServiceAccountsTable: FunctionComponent<
 
   /** Type filter value read from URL (not debounced). */
   const typeFilterValue = useMemo(() => {
-    if (!isSatEnabled) return '';
+    if (!isTypeFilterEnabled) return '';
     const raw = searchParams.get('type') || '';
     return isValidServiceAccountType(raw) ? raw : '';
-  }, [searchParams, isSatEnabled]);
+  }, [searchParams, isTypeFilterEnabled]);
 
   const [filterInputs, setFilterInputs] =
     useState<Record<TextFilterKey, string>>(urlTextFilters);
@@ -346,8 +348,8 @@ export const ServiceAccountsTable: FunctionComponent<
     () =>
       isFilteringEnabled &&
       (TEXT_FILTER_KEYS.some((key) => filterInputs[key]) ||
-        (isSatEnabled && !!typeFilterValue)),
-    [isFilteringEnabled, isSatEnabled, filterInputs, typeFilterValue]
+        (isTypeFilterEnabled && !!typeFilterValue)),
+    [isFilteringEnabled, isTypeFilterEnabled, filterInputs, typeFilterValue]
   );
 
   const canChange = useCallback(
@@ -567,7 +569,7 @@ export const ServiceAccountsTable: FunctionComponent<
               }}
               values={{
                 ...filterInputs,
-                ...(isSatEnabled && {
+                ...(isTypeFilterEnabled && {
                   type: typeFilterValue ? [typeFilterValue] : [],
                 }),
               }}
@@ -594,7 +596,7 @@ export const ServiceAccountsTable: FunctionComponent<
                 )}
                 ouiaId={`${OUIA_ID}-filter-creator`}
               />
-              {isSatEnabled && (
+              {isTypeFilterEnabled && (
                 <DataViewCheckboxFilter
                   filterId="type"
                   title={intl.formatMessage(messages.filterTypeTitle)}

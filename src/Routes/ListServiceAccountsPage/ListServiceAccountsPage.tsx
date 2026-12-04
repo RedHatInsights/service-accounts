@@ -22,6 +22,7 @@ import { isValidServiceAccountType } from '../../shared/serviceAccountTypes';
 import { CreateServiceAccessTokenFlow } from '../CreateServiceAccessTokenPage/CreateServiceAccessTokenFlow';
 import { EmptyStateNoServiceAccounts } from './EmptyStateNoServiceAccounts';
 import { ServiceAccountsTable } from './ServiceAccountsTable';
+import { ENABLE_TYPE_FILTER } from './constants';
 
 const messages = defineMessages({
   title: {
@@ -63,7 +64,8 @@ const ListServiceAccountsPage = () => {
   const filterCreator = searchParams.get('creator') || '';
   const filterTypeRaw = searchParams.get('type') || '';
 
-  const isTypeFilteringEnabled = useFlag('platform.service-accounts.sat');
+  const isTypeFilteringEnabled =
+    useFlag('platform.service-accounts.sat') && ENABLE_TYPE_FILTER;
 
   // Only include the type param when the flag is on AND the value is valid.
   const filterType =
