@@ -225,7 +225,7 @@
     "defaultMessage": "Please provide a simple and short name for the service access token you are creating"
   },
   "serviceAccounts.token.create.title": {
-    "defaultMessage": "Create a Service Access Token"
+    "defaultMessage": "Create a service access token"
   },
   "serviceAccounts.token.create.unavailable": {
     "defaultMessage": "Service access token creation is not available in this environment yet. Try again after the SSO update is deployed."

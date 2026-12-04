@@ -21,7 +21,7 @@ import { appendTo } from '../../shared/utils';
 const messages = defineMessages({
   title: {
     id: 'serviceAccounts.token.create.title',
-    defaultMessage: 'Create a Service Access Token',
+    defaultMessage: 'Create a service access token',
   },
   name: {
     id: 'serviceAccounts.token.create.name',
