@@ -406,7 +406,7 @@ export const CreateServiceAccessTokenJourney: Story = {
 
     const modal = within(
       await page.findByRole('dialog', {
-        name: 'Create a Service Access Token',
+        name: 'Create a service access token',
       })
     );
     const create = modal.getByRole('button', { name: 'Create' });
@@ -466,7 +466,7 @@ export const CreateTokenFromEmptyState: Story = {
     await userEvent.click(
       canvas.getByRole('button', { name: 'Create service access token' })
     );
-    expect(page.getByText('Create a Service Access Token')).toBeInTheDocument();
+    expect(page.getByText('Create a service access token')).toBeInTheDocument();
     await userEvent.click(page.getByRole('button', { name: 'Cancel' }));
   },
 };
@@ -489,7 +489,7 @@ export const CreateTokenFromPopulatedListWithoutAdminRole: Story = {
     );
     expect(
       within(document.body).getByRole('dialog', {
-        name: 'Create a Service Access Token',
+        name: 'Create a service access token',
       })
     ).toBeInTheDocument();
   },
@@ -517,7 +517,7 @@ export const CreateTokenFromEmptyStateWithoutAdminRole: Story = {
     );
     expect(
       within(document.body).getByRole('dialog', {
-        name: 'Create a Service Access Token',
+        name: 'Create a service access token',
       })
     ).toBeInTheDocument();
   },
@@ -1354,7 +1354,7 @@ export const FilterByServiceAccountType: Story = {
 };
 
 /**
- * Filter by "Service Access Token" type — only tokens are shown.
+ * Filter by "Service access token" type — only tokens are shown.
  */
 export const FilterByServiceAccessTokenType: Story = {
   globals: { satFlag: 'enabled' },

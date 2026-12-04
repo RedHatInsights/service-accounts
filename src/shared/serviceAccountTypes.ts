@@ -12,7 +12,7 @@ export const TYPE_QUERY_PARAM = 'type';
 /** Provisional enum values and their human-readable labels. */
 export const SERVICE_ACCOUNT_TYPES = {
   service_account: 'Service account',
-  service_access_token: 'Service Access Token',
+  service_access_token: 'Service access token',
 } as const;
 
 export type ServiceAccountTypeValue = keyof typeof SERVICE_ACCOUNT_TYPES;
