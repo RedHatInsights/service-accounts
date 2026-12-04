@@ -1324,9 +1324,14 @@ const mixedTypeMockAccounts: MockServiceAccount[] = [
 ];
 
 /**
- * Filter by "Service account" type — only service accounts are shown.
+ * Type filter hidden — ENABLE_TYPE_FILTER is false (CIAM-12952 not shipped).
+ * With the SAT flag on, service access tokens are shown in the list but the
+ * type filter dropdown is not rendered and the `?type=` URL param is ignored.
+ *
+ * Re-enable the individual type-filter interaction stories once CIAM-12952
+ * ships and ENABLE_TYPE_FILTER is set back to `true`.
  */
-export const FilterByServiceAccountType: Story = {
+export const TypeFilterHidden: Story = {
   globals: { satFlag: 'enabled' },
   args: {
     initialRoute: '/iam/service-accounts?type=service_account',
@@ -1337,136 +1342,20 @@ export const FilterByServiceAccountType: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
+    // All items load (type param ignored — no server-side type filtering)
     await waitFor(
       () => expect(canvas.getByText('my-api-service')).toBeInTheDocument(),
       { timeout: 30000, interval: 1000 }
     );
 
-    // Service accounts visible
-    expect(canvas.getByText('my-api-service')).toBeInTheDocument();
+    // Both service accounts and tokens are visible
     expect(canvas.getByText('data-pipeline')).toBeInTheDocument();
     expect(canvas.getByText('backup-service')).toBeInTheDocument();
-
-    // Service access tokens NOT visible
-    expect(canvas.queryByText('deploy-token')).not.toBeInTheDocument();
-    expect(canvas.queryByText('monitoring-token')).not.toBeInTheDocument();
-  },
-};
-
-/**
- * Filter by "Service access token" type — only tokens are shown.
- */
-export const FilterByServiceAccessTokenType: Story = {
-  globals: { satFlag: 'enabled' },
-  args: {
-    initialRoute: '/iam/service-accounts?type=service_access_token',
-  },
-  parameters: {
-    msw: { handlers: createStatefulHandlers(mixedTypeMockAccounts) },
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-
-    await waitFor(
-      () => expect(canvas.getByText('deploy-token')).toBeInTheDocument(),
-      { timeout: 30000, interval: 1000 }
-    );
-
-    // Service access tokens visible
     expect(canvas.getByText('deploy-token')).toBeInTheDocument();
     expect(canvas.getByText('monitoring-token')).toBeInTheDocument();
 
-    // Service accounts NOT visible
-    expect(canvas.queryByText('my-api-service')).not.toBeInTheDocument();
-    expect(canvas.queryByText('data-pipeline')).not.toBeInTheDocument();
-  },
-};
-
-/**
- * Clear all filters — type filter chip removed, all results shown.
- */
-export const TypeFilterClearAll: Story = {
-  globals: { satFlag: 'enabled' },
-  args: {
-    initialRoute: '/iam/service-accounts?type=service_account',
-  },
-  parameters: {
-    msw: { handlers: createStatefulHandlers(mixedTypeMockAccounts) },
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-
-    await waitFor(
-      () => expect(canvas.getByText('my-api-service')).toBeInTheDocument(),
-      { timeout: 30000, interval: 1000 }
-    );
-
-    // Only service accounts visible initially
-    expect(canvas.queryByText('deploy-token')).not.toBeInTheDocument();
-
-    // Click "Clear filters" (toolbar button rendered by DataViewToolbar)
-    await userEvent.click(
-      canvas.getAllByRole('button', { name: 'Clear filters' })[0]
-    );
-
-    // All accounts now visible
-    await waitFor(() =>
-      expect(canvas.getByText('deploy-token')).toBeInTheDocument()
-    );
-    expect(canvas.getByText('my-api-service')).toBeInTheDocument();
-  },
-};
-
-/**
- * Combined filters — type + name filters applied together.
- */
-export const TypeFilterCombinedWithName: Story = {
-  globals: { satFlag: 'enabled' },
-  args: {
-    initialRoute: '/iam/service-accounts?type=service_account&name=backup',
-  },
-  parameters: {
-    msw: { handlers: createStatefulHandlers(mixedTypeMockAccounts) },
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-
-    await waitFor(
-      () => expect(canvas.getByText('backup-service')).toBeInTheDocument(),
-      { timeout: 30000, interval: 1000 }
-    );
-
-    // Only backup-service matches type=service_account AND name=backup
-    expect(canvas.queryByText('my-api-service')).not.toBeInTheDocument();
-    expect(canvas.queryByText('deploy-token')).not.toBeInTheDocument();
-  },
-};
-
-/**
- * Empty results — type filter returns no matches.
- */
-export const TypeFilterEmptyResults: Story = {
-  globals: { satFlag: 'enabled' },
-  args: {
-    initialRoute: '/iam/service-accounts?type=service_access_token',
-  },
-  parameters: {
-    msw: {
-      handlers: createStatefulHandlers(
-        // Only service accounts, no tokens
-        mixedTypeMockAccounts.filter((sa) => sa.saType === 'service_account')
-      ),
-    },
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-
-    await waitFor(() =>
-      expect(canvas.getByText('No results found')).toBeInTheDocument()
-    );
-    expect(
-      canvas.getByText(/No results match the filter criteria/)
-    ).toBeInTheDocument();
+    // Type filter dropdown is NOT rendered
+    expect(canvas.queryByText('Filter by type')).not.toBeInTheDocument();
   },
 };
 
