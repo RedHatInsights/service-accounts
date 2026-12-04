@@ -16,11 +16,11 @@ const ResetServiceAccountPage = () => {
   const { clientId } = useParams<{ clientId: string }>();
   const { appAction, auth, getEnvironmentDetails } = useChrome();
   const navigate = useNavigate();
-  const location = useLocation();
+  const { search } = useLocation();
   const queryClient = useQueryClient();
   const isSatEnabled = useFlag('platform.service-accounts.sat');
   const returnToList = () =>
-    navigate(mergeToBasename({ pathname: '', search: location.search }));
+    navigate(mergeToBasename({ pathname: '', search }));
 
   const query = useQuery({
     queryKey: ['service-account', clientId],
@@ -84,16 +84,16 @@ const ResetServiceAccountPage = () => {
 
   useEffect(() => {
     if (!clientId || query.isError || (isSat && !isSatEnabled)) {
-      returnToList();
+      navigate(mergeToBasename({ pathname: '', search }));
     } else {
       appAction('reset-service-account-page');
     }
-  }, [clientId, query.isError, isSat, isSatEnabled, location.search]);
+  }, [clientId, query.isError, isSat, isSatEnabled, search]);
 
   const closeSat = () => {
     mutation.reset();
     queryClient.invalidateQueries({ queryKey: ['service-account', clientId] });
-    returnToList();
+    navigate(mergeToBasename({ pathname: '', search }));
   };
 
   if (isSat && !isSatEnabled) return null;
@@ -122,7 +122,7 @@ const ResetServiceAccountPage = () => {
   ) : (
     <ServiceAccountNameSecretModal
       serviceAccount={mutation.data}
-      onClose={returnToList}
+      onClose={() => navigate(mergeToBasename({ pathname: '', search }))}
     />
   );
 };
