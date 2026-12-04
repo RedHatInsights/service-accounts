@@ -34,7 +34,7 @@ const messages = defineMessages({
   },
   nameAriaLabel: {
     id: 'serviceAccounts.token.create.nameAriaLabel',
-    defaultMessage: 'name of service access token',
+    defaultMessage: 'Help for the service access token name field',
   },
   description: {
     id: 'serviceAccounts.token.create.description',
@@ -140,9 +140,9 @@ export const CreateServiceAccessTokenFlow: FunctionComponent<
       onClose={isCreating ? undefined : close}
       ouiaId="modal-create-service-access-token"
     >
-      <Form onSubmit={submit}>
-        <ModalHeader title={intl.formatMessage(messages.title)} />
-        <ModalBody>
+      <ModalHeader title={intl.formatMessage(messages.title)} />
+      <ModalBody>
+        <Form id="sat-create-form" onSubmit={submit}>
           {error && (
             <Alert
               variant="danger"
@@ -167,7 +167,7 @@ export const CreateServiceAccessTokenFlow: FunctionComponent<
                 <Button
                   aria-label={intl.formatMessage(messages.nameAriaLabel)}
                   aria-describedby="sat-name"
-                  className="pf-c-form__group-label-help"
+                  className="pf-v6-c-form__group-label-help"
                   type="button"
                   onClick={(event) => event.preventDefault()}
                   variant="plain"
@@ -201,21 +201,22 @@ export const CreateServiceAccessTokenFlow: FunctionComponent<
               maxLength={255}
             />
           </FormGroup>
-        </ModalBody>
-        <ModalFooter>
-          <Button
-            variant="primary"
-            type="submit"
-            isLoading={isCreating}
-            isDisabled={!name.trim() || !description.trim() || isCreating}
-          >
-            {intl.formatMessage(messages.create)}
-          </Button>
-          <Button variant="link" onClick={close} isDisabled={isCreating}>
-            {intl.formatMessage(messages.cancel)}
-          </Button>
-        </ModalFooter>
-      </Form>
+        </Form>
+      </ModalBody>
+      <ModalFooter>
+        <Button
+          variant="primary"
+          type="submit"
+          form="sat-create-form"
+          isLoading={isCreating}
+          isDisabled={!name.trim() || !description.trim() || isCreating}
+        >
+          {intl.formatMessage(messages.create)}
+        </Button>
+        <Button variant="link" onClick={close} isDisabled={isCreating}>
+          {intl.formatMessage(messages.cancel)}
+        </Button>
+      </ModalFooter>
     </Modal>
   );
 };

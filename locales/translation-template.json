@@ -219,7 +219,7 @@
     "defaultMessage": "Service access token name"
   },
   "serviceAccounts.token.create.nameAriaLabel": {
-    "defaultMessage": "name of service access token"
+    "defaultMessage": "Help for the service access token name field"
   },
   "serviceAccounts.token.create.namePopoverBody": {
     "defaultMessage": "Please provide a simple and short name for the service access token you are creating"

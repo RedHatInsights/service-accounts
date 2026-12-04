@@ -70,6 +70,7 @@ import {
   createTypeFilterParamsUpdater,
 } from './urlParams';
 import { CreateCredentialButton } from './CreateCredentialButton';
+import './ServiceAccountsTable.css';
 
 const messages = defineMessages({
   columnName: {
@@ -484,7 +485,7 @@ export const ServiceAccountsTable: FunctionComponent<
       intl.formatMessage(messages.columnOwner),
       {
         cell: intl.formatMessage(messages.columnTimeCreated),
-        props: { sort: getSortParams(4) },
+        props: { sort: getSortParams(4), modifier: 'nowrap' },
       },
       {
         cell: '',
