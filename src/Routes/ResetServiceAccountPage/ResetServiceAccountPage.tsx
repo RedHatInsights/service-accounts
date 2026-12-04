@@ -123,7 +123,6 @@ const ResetServiceAccountPage = () => {
   ) : (
     <ServiceAccountNameSecretModal
       serviceAccount={mutation.data}
-      isReset
       onClose={returnToList}
     />
   );

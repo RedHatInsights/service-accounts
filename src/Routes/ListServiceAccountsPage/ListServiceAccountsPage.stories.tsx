@@ -1001,9 +1001,7 @@ export const ResetServiceAccessTokenJourney: Story = {
     expect(
       credentials.getByDisplayValue('|service-account-client-sat-123')
     ).toBeInTheDocument();
-    expect(
-      credentials.getByText('Credentials successfully generated')
-    ).toBeInTheDocument();
+    expect(credentials.getByText('Credentials reset')).toBeInTheDocument();
     expect(credentials.getByText('Username')).toBeInTheDocument();
     expect(credentials.getByText('Token')).toBeInTheDocument();
     expect(credentials.getByDisplayValue(/^new-secret-/)).toBeInTheDocument();
@@ -1056,7 +1054,7 @@ export const FailedServiceAccessTokenReset: Story = {
       ).toBeInTheDocument()
     );
     expect(
-      within(document.body).queryByText('Credentials successfully generated')
+      within(document.body).queryByText('Credentials reset')
     ).not.toBeInTheDocument();
   },
 };
@@ -1089,7 +1087,7 @@ export const UnconfirmedServiceAccessTokenReset: Story = {
       ).toBeInTheDocument()
     );
     expect(
-      within(document.body).queryByText('Credentials successfully generated')
+      within(document.body).queryByText('Credentials reset')
     ).not.toBeInTheDocument();
   },
 };
