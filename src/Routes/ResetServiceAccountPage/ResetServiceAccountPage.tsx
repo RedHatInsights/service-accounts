@@ -105,6 +105,7 @@ const ResetServiceAccountPage = () => {
           username: mutation.data.serviceAccessTokenId!,
           token: mutation.data.secret,
         }}
+        isReset
         onClose={closeSat}
       />
     );

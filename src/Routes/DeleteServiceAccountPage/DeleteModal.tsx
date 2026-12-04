@@ -49,7 +49,7 @@ const messages = defineMessages({
   satBody: {
     id: 'serviceAccounts.token.delete.body',
     defaultMessage:
-      'Deleting {name} will revoke this token, terminate any active sessions, and permanently remove it. This action cannot be undone.',
+      'Deleting {name} revokes this token and permanently removes it. Any client using it loses access immediately. This action cannot be undone.',
   },
   satError: {
     id: 'serviceAccounts.token.delete.error',
