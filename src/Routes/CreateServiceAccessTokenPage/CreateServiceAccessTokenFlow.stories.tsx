@@ -63,7 +63,9 @@ export const CreateAndCopyOnce: Story = {
     expect(create).toBeDisabled();
 
     await userEvent.click(
-      page.getByRole('button', { name: 'name of service access token' })
+      page.getByRole('button', {
+        name: 'Help for the service access token name field',
+      })
     );
     expect(
       await page.findByText(
