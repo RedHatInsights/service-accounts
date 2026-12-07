@@ -1146,10 +1146,10 @@ export const DeleteServiceAccessTokenJourney: Story = {
       ).toBeInTheDocument()
     );
     const confirmation = await openSatDelete(canvas);
+    expect(confirmation.getByText(/revokes this token/)).toBeInTheDocument();
     expect(
-      confirmation.getByText(/revokes this token/)
+      confirmation.getByText(/permanently removes it/)
     ).toBeInTheDocument();
-    expect(confirmation.getByText(/permanently removes it/)).toBeInTheDocument();
     await userEvent.click(confirmation.getByRole('button', { name: 'Delete' }));
 
     await waitFor(() =>
