@@ -569,9 +569,9 @@ export const ServiceAccountsTable: FunctionComponent<
               }}
               values={{
                 ...filterInputs,
-                ...(isTypeFilterEnabled && {
-                  type: typeFilterValue ? [typeFilterValue] : [],
-                }),
+                ...(isTypeFilterEnabled
+                  ? { type: typeFilterValue ? [typeFilterValue] : [] }
+                  : {}),
               }}
             >
               <DataViewTextFilter
