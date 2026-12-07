@@ -440,10 +440,7 @@ export const CreateServiceAccessTokenJourney: Story = {
       expect(canvas.getByText('build-token')).toBeInTheDocument()
     );
     expect(page.queryByDisplayValue(/^secret-/)).not.toBeInTheDocument();
-    expect(
-      canvas.getByText(usernameValue.replace(/^\|service-account-/, ''))
-    ).toBeInTheDocument();
-    expect(canvas.queryByText(usernameValue)).not.toBeInTheDocument();
+    expect(canvas.getByText(usernameValue)).toBeInTheDocument();
   },
 };
 
@@ -1296,6 +1293,7 @@ const mixedTypeMockAccounts: MockServiceAccount[] = [
     id: 'sat-001',
     clientId: 'token-user-001',
     type: 'service_access_token',
+    serviceAccessTokenId: '|service-account-token-user-001',
     createdAt: 1709251200,
     createdBy: 'bob.wilson',
     name: 'deploy-token',
@@ -1306,6 +1304,7 @@ const mixedTypeMockAccounts: MockServiceAccount[] = [
     id: 'sat-002',
     clientId: 'token-user-002',
     type: 'service_access_token',
+    serviceAccessTokenId: '|service-account-token-user-002',
     createdAt: 1711929600,
     createdBy: 'alice.johnson',
     name: 'monitoring-token',

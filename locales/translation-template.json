@@ -179,6 +179,9 @@
   "serviceAccounts.table.empty.title": {
     "defaultMessage": "No results found"
   },
+  "serviceAccounts.table.filter.clientIdOrUsernamePlaceholder": {
+    "defaultMessage": "Filter by client ID / username"
+  },
   "serviceAccounts.table.filter.clientIdPlaceholder": {
     "defaultMessage": "Filter by client ID"
   },

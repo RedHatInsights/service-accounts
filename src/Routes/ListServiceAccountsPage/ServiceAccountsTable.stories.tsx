@@ -117,10 +117,10 @@ export const Default: Story = {
       canvas.getByRole('columnheader', { name: 'Client ID / Username' })
     ).toBeInTheDocument();
     expect(canvas.getByText('client-abc-123')).toBeInTheDocument();
-    expect(canvas.getByText('client-sat-006')).toBeInTheDocument();
     expect(
-      canvas.queryByText('|service-account-client-sat-006')
-    ).not.toBeInTheDocument();
+      canvas.getByText('|service-account-client-sat-006')
+    ).toBeInTheDocument();
+    expect(canvas.queryByText('client-sat-006')).not.toBeInTheDocument();
     const tokenLabel = canvas.getByText('Token');
     expect(tokenLabel).toBeInTheDocument();
     expect(tokenLabel.closest('.pf-v6-c-label')).toHaveClass('pf-m-blue');

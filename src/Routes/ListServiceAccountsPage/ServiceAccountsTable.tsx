@@ -110,6 +110,10 @@ const messages = defineMessages({
     id: 'serviceAccounts.table.filter.clientIdPlaceholder',
     defaultMessage: 'Filter by client ID',
   },
+  filterClientIdOrUsernamePlaceholder: {
+    id: 'serviceAccounts.table.filter.clientIdOrUsernamePlaceholder',
+    defaultMessage: 'Filter by client ID / username',
+  },
   filterOwnerPlaceholder: {
     id: 'serviceAccounts.table.filter.ownerPlaceholder',
     defaultMessage: 'Filter by owner',
@@ -456,7 +460,11 @@ export const ServiceAccountsTable: FunctionComponent<
               sa.name
             ),
             sa.description,
-            sa.clientId,
+            isSatEnabled &&
+            sa.type === 'service_access_token' &&
+            sa.serviceAccessTokenId
+              ? sa.serviceAccessTokenId
+              : sa.clientId,
             sa.createdBy,
             <DateFormat key={`date-${sa.id}`} date={sa.createdAt * 1000} />,
             {
@@ -582,9 +590,15 @@ export const ServiceAccountsTable: FunctionComponent<
               />
               <DataViewTextFilter
                 filterId="clientId"
-                title={intl.formatMessage(messages.columnClientId)}
+                title={intl.formatMessage(
+                  isSatEnabled
+                    ? messages.columnClientIdOrUsername
+                    : messages.columnClientId
+                )}
                 placeholder={intl.formatMessage(
-                  messages.filterClientIdPlaceholder
+                  isSatEnabled
+                    ? messages.filterClientIdOrUsernamePlaceholder
+                    : messages.filterClientIdPlaceholder
                 )}
                 ouiaId={`${OUIA_ID}-filter-clientId`}
               />
