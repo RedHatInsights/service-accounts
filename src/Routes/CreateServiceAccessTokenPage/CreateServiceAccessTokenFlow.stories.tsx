@@ -28,7 +28,8 @@ const StoryFlow = ({
           createToken={async () => {
             if (unsupportedBackend)
               throw new ServiceAccessTokenUnavailableError();
-            if (shouldFail) throw new Error('Example request failed');
+            if (shouldFail)
+              throw new Error('Failed to create service access token (403)');
             return exampleCredentials;
           }}
           onClose={() => setIsOpen(false)}
@@ -61,7 +62,20 @@ export const CreateAndCopyOnce: Story = {
     const create = page.getByRole('button', { name: 'Create' });
     expect(create).toBeDisabled();
 
-    await userEvent.type(page.getByLabelText(/Name/), 'automation-token');
+    await userEvent.click(
+      page.getByRole('button', {
+        name: 'Help for the service access token name field',
+      })
+    );
+    expect(
+      await page.findByText(
+        'Please provide a simple and short name for the service access token you are creating'
+      )
+    ).toBeInTheDocument();
+    await userEvent.type(
+      page.getByRole('textbox', { name: /^Service access token name/ }),
+      'automation-token'
+    );
     await userEvent.type(
       page.getByLabelText(/Short description/),
       'Build access'
@@ -69,7 +83,9 @@ export const CreateAndCopyOnce: Story = {
     await userEvent.click(create);
 
     await waitFor(() =>
-      expect(page.getByText('Service access token created')).toBeInTheDocument()
+      expect(
+        page.getByText('Credentials successfully generated')
+      ).toBeInTheDocument()
     );
     expect(
       page.getByDisplayValue('|service-account-client-demo')
@@ -99,7 +115,10 @@ export const FailedCreation: Story = {
   args: { shouldFail: true },
   play: async () => {
     const page = within(document.body);
-    await userEvent.type(page.getByLabelText(/Name/), 'automation-token');
+    await userEvent.type(
+      page.getByRole('textbox', { name: /^Service access token name/ }),
+      'automation-token'
+    );
     await userEvent.type(
       page.getByLabelText(/Short description/),
       'Build access'
@@ -113,7 +132,7 @@ export const FailedCreation: Story = {
       ).toBeInTheDocument()
     );
     expect(
-      page.queryByText('Service access token created')
+      page.queryByText('Credentials successfully generated')
     ).not.toBeInTheDocument();
   },
 };
@@ -122,7 +141,10 @@ export const UnsupportedBackend: Story = {
   args: { unsupportedBackend: true },
   play: async () => {
     const page = within(document.body);
-    await userEvent.type(page.getByLabelText(/Name/), 'automation-token');
+    await userEvent.type(
+      page.getByRole('textbox', { name: /^Service access token name/ }),
+      'automation-token'
+    );
     await userEvent.type(
       page.getByLabelText(/Short description/),
       'Build access'
@@ -134,7 +156,7 @@ export const UnsupportedBackend: Story = {
       ).toBeInTheDocument()
     );
     expect(
-      page.queryByText('Service access token created')
+      page.queryByText('Credentials successfully generated')
     ).not.toBeInTheDocument();
   },
 };
