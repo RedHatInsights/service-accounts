@@ -171,6 +171,7 @@ const createStatefulHandlers = (
         name: string;
         description: string;
         type?: string;
+        expiresAt?: number;
       };
       const clientId = `client-${Date.now()}-${Math.random()
         .toString(36)
@@ -189,6 +190,7 @@ const createStatefulHandlers = (
         ...(body.type === 'service_access_token' && {
           type: 'service_access_token' as const,
           serviceAccessTokenId: `|service-account-${clientId}`,
+          expiresAt: body.expiresAt,
         }),
       };
 
@@ -419,6 +421,8 @@ export const CreateServiceAccessTokenJourney: Story = {
       modal.getByLabelText(/^Short description/),
       'Build access'
     );
+    expect(create).toBeDisabled();
+    await userEvent.selectOptions(modal.getByLabelText(/Expiration/), '30');
     await userEvent.click(create);
 
     await waitFor(() =>
@@ -439,6 +443,8 @@ export const CreateServiceAccessTokenJourney: Story = {
     await waitFor(() =>
       expect(canvas.getByText('build-token')).toBeInTheDocument()
     );
+    const tokenRow = canvas.getByText('build-token').closest('tr');
+    expect(tokenRow?.querySelectorAll('td')[5]).toHaveTextContent('UTC');
     expect(page.queryByDisplayValue(/^secret-/)).not.toBeInTheDocument();
     expect(canvas.getByText(usernameValue)).toBeInTheDocument();
   },

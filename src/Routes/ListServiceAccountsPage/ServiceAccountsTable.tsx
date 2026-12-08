@@ -477,7 +477,7 @@ export const ServiceAccountsTable: FunctionComponent<
                     <DateFormat
                       key={`expiration-${sa.id}`}
                       date={sa.expiresAt * 1000}
-                      type="onlyDate"
+                      type="exact"
                     />
                   ) : (
                     '—'

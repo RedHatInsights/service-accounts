@@ -122,8 +122,8 @@ export const Default: Story = {
       canvas.getByRole('columnheader', { name: 'Expiration' })
     ).toBeInTheDocument();
     const tokenRow = canvas.getByText('build-token').closest('tr');
-    expect(tokenRow).toHaveTextContent(
-      new Date(1798761600 * 1000).toLocaleString()
+    expect(tokenRow?.querySelectorAll('td')[5]).toHaveTextContent(
+      '01 Jan 2027 00:00 UTC'
     );
     const regularRow = canvas.getByText('my-api-service').closest('tr');
     expect(regularRow?.querySelectorAll('td')[5]).toHaveTextContent('—');
