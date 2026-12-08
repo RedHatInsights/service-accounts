@@ -158,6 +158,9 @@
   "serviceAccounts.table.column.description": {
     "defaultMessage": "Description"
   },
+  "serviceAccounts.table.column.expiration": {
+    "defaultMessage": "Expiration"
+  },
   "serviceAccounts.table.column.name": {
     "defaultMessage": "Name"
   },
@@ -215,11 +218,17 @@
   "serviceAccounts.token.create.cancel": {
     "defaultMessage": "Cancel"
   },
+  "serviceAccounts.token.create.days": {
+    "defaultMessage": "{days} days"
+  },
   "serviceAccounts.token.create.description": {
     "defaultMessage": "Short description"
   },
   "serviceAccounts.token.create.error": {
     "defaultMessage": "The service access token could not be created. Try again."
+  },
+  "serviceAccounts.token.create.expiration": {
+    "defaultMessage": "Expiration"
   },
   "serviceAccounts.token.create.name": {
     "defaultMessage": "Service access token name"
@@ -229,6 +238,9 @@
   },
   "serviceAccounts.token.create.namePopoverBody": {
     "defaultMessage": "Please provide a simple and short name for the service access token you are creating"
+  },
+  "serviceAccounts.token.create.selectExpiration": {
+    "defaultMessage": "Select expiration"
   },
   "serviceAccounts.token.create.title": {
     "defaultMessage": "Create a service access token"

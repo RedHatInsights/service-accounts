@@ -1,6 +1,7 @@
 type Options = {
   name: string;
   description: string;
+  expirationDays: 30 | 60 | 90;
   token: string;
   sso: string;
 };
@@ -15,9 +16,11 @@ export class ServiceAccessTokenUnavailableError extends Error {
 export async function createServiceAccessToken({
   name,
   description,
+  expirationDays,
   token,
   sso,
 }: Options): Promise<{ username: string; token: string }> {
+  const expiresAt = Math.floor(Date.now() / 1000) + expirationDays * 86400;
   const response = await fetch(
     `${sso}realms/redhat-external/apis/service_accounts/v1`,
     {
@@ -26,7 +29,12 @@ export async function createServiceAccessToken({
         Authorization: `Bearer ${token}`,
         'content-type': 'application/json',
       },
-      body: JSON.stringify({ name, description, type: 'service_access_token' }),
+      body: JSON.stringify({
+        name,
+        description,
+        type: 'service_access_token',
+        expiresAt,
+      }),
     }
   );
 

@@ -7,13 +7,16 @@ describe('createServiceAccessToken', () => {
   const options = {
     name: 'build-token',
     description: 'Build access',
+    expirationDays: 30 as const,
     token: 'user-token',
     sso: 'https://sso.example.com/auth/',
   };
 
   beforeEach(() => jest.resetAllMocks());
+  afterEach(() => jest.restoreAllMocks());
 
   it('creates a SAT and returns its one-time credentials', async () => {
+    jest.spyOn(Date, 'now').mockReturnValue(1704067200000);
     global.fetch = jest.fn().mockResolvedValue({
       ok: true,
       json: async () => ({
@@ -39,10 +42,32 @@ describe('createServiceAccessToken', () => {
           name: 'build-token',
           description: 'Build access',
           type: 'service_access_token',
+          expiresAt: 1706659200,
         }),
       }
     );
   });
+
+  it.each([30, 60, 90] as const)(
+    'sends a %i-day expiration',
+    async (expirationDays) => {
+      jest.spyOn(Date, 'now').mockReturnValue(1704067200000);
+      global.fetch = jest.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({
+          type: 'service_access_token',
+          serviceAccessTokenId: '|service-account-client-123',
+          secret: 'new-secret',
+        }),
+      });
+
+      await createServiceAccessToken({ ...options, expirationDays });
+      const request = (global.fetch as jest.Mock).mock.calls[0][1];
+      expect(JSON.parse(request.body).expiresAt).toBe(
+        1704067200 + expirationDays * 86400
+      );
+    }
+  );
 
   it('rejects an unsuccessful response', async () => {
     global.fetch = jest.fn().mockResolvedValue({

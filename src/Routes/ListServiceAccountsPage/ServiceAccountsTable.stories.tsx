@@ -49,6 +49,7 @@ const mockServiceAccounts: ServiceAccount[] = [
     id: 'sat-006',
     clientId: 'client-sat-006',
     type: 'service_access_token',
+    expiresAt: 1798761600,
     serviceAccessTokenId: '|service-account-client-sat-006',
     createdAt: 1714521600,
     createdBy: 'john.doe',
@@ -105,6 +106,7 @@ type Story = StoryObj<typeof ServiceAccountsTable>;
  * Pagination is automatically synced with URL parameters via useDataViewPagination hook.
  */
 export const Default: Story = {
+  tags: ['rhc-54014'],
   globals: { satFlag: 'enabled' },
   args: {
     serviceAccounts: mockServiceAccounts,
@@ -116,6 +118,15 @@ export const Default: Story = {
     expect(
       canvas.getByRole('columnheader', { name: 'Client ID / Username' })
     ).toBeInTheDocument();
+    expect(
+      canvas.getByRole('columnheader', { name: 'Expiration' })
+    ).toBeInTheDocument();
+    const tokenRow = canvas.getByText('build-token').closest('tr');
+    expect(tokenRow).toHaveTextContent(
+      new Date(1798761600 * 1000).toLocaleString()
+    );
+    const regularRow = canvas.getByText('my-api-service').closest('tr');
+    expect(regularRow?.querySelectorAll('td')[5]).toHaveTextContent('—');
     expect(canvas.getByText('client-abc-123')).toBeInTheDocument();
     expect(
       canvas.getByText('|service-account-client-sat-006')
