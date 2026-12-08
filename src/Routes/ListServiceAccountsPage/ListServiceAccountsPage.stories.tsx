@@ -998,9 +998,7 @@ export const ResetServiceAccessTokenJourney: Story = {
     expect(
       credentials.getByDisplayValue('|service-account-client-sat-123')
     ).toBeInTheDocument();
-    expect(
-      credentials.getByText('Credentials successfully generated')
-    ).toBeInTheDocument();
+    expect(credentials.getByText('Credentials reset')).toBeInTheDocument();
     expect(credentials.getByText('Username')).toBeInTheDocument();
     expect(credentials.getByText('Token')).toBeInTheDocument();
     expect(credentials.getByDisplayValue(/^new-secret-/)).toBeInTheDocument();
@@ -1053,7 +1051,7 @@ export const FailedServiceAccessTokenReset: Story = {
       ).toBeInTheDocument()
     );
     expect(
-      within(document.body).queryByText('Credentials successfully generated')
+      within(document.body).queryByText('Credentials reset')
     ).not.toBeInTheDocument();
   },
 };
@@ -1086,7 +1084,7 @@ export const UnconfirmedServiceAccessTokenReset: Story = {
       ).toBeInTheDocument()
     );
     expect(
-      within(document.body).queryByText('Credentials successfully generated')
+      within(document.body).queryByText('Credentials reset')
     ).not.toBeInTheDocument();
   },
 };
@@ -1145,10 +1143,10 @@ export const DeleteServiceAccessTokenJourney: Story = {
       ).toBeInTheDocument()
     );
     const confirmation = await openSatDelete(canvas);
+    expect(confirmation.getByText(/revokes this token/)).toBeInTheDocument();
     expect(
-      confirmation.getByText(/will revoke this token/)
+      confirmation.getByText(/permanently removes it/)
     ).toBeInTheDocument();
-    expect(confirmation.getByText(/permanently remove it/)).toBeInTheDocument();
     await userEvent.click(confirmation.getByRole('button', { name: 'Delete' }));
 
     await waitFor(() =>

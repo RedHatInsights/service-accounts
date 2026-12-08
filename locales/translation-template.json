@@ -62,6 +62,9 @@
   "serviceAccounts.credentials.errorTitle": {
     "defaultMessage": "Credentials were not generated successfully"
   },
+  "serviceAccounts.credentials.resetTitle": {
+    "defaultMessage": "Credentials reset"
+  },
   "serviceAccounts.credentials.safeCopyBody": {
     "defaultMessage": "Make a copy of the client ID and secret to store in a safe place. The client secret won’t appear again after closing this screen."
   },
@@ -255,7 +258,7 @@
     "defaultMessage": "Username"
   },
   "serviceAccounts.token.delete.body": {
-    "defaultMessage": "Deleting {name} will revoke this token, terminate any active sessions, and permanently remove it. This action cannot be undone."
+    "defaultMessage": "Deleting {name} revokes this token and permanently removes it. Any client using it loses access immediately. This action cannot be undone."
   },
   "serviceAccounts.token.delete.error": {
     "defaultMessage": "The service access token could not be deleted. Try again."
