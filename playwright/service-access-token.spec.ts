@@ -8,48 +8,66 @@ type CleanupState = {
   name?: string;
   apiUrl?: string;
   authorization?: string;
+  type?: 'service_account' | 'service_access_token';
   deleted: boolean;
 };
 
-const test = base.extend<{ satCleanup: CleanupState }>({
-  satCleanup: [
+async function requestCredential(
+  url: string,
+  authorization: string,
+  method: 'GET' | 'POST' | 'DELETE',
+  body?: { name: string; description: string }
+) {
+  try {
+    return await fetch(url, {
+      method,
+      headers: {
+        Authorization: authorization,
+        ...(body && { 'content-type': 'application/json' }),
+      },
+      body: body && JSON.stringify(body),
+    });
+  } catch {
+    throw new Error(`Credential ${method} transport failed`);
+  }
+}
+
+const test = base.extend<{ credentialCleanup: CleanupState }>({
+  credentialCleanup: [
     // Playwright requires object destructuring for fixture dependencies.
     // eslint-disable-next-line no-empty-pattern
     async ({}, use) => {
       const state: CleanupState = { deleted: false };
       await use(state);
 
-      const { apiUrl, authorization, deleted, name } = state;
-      if (deleted || !apiUrl || !authorization || !name) return;
+      const { apiUrl, authorization, deleted, name, type } = state;
+      if (deleted || !apiUrl || !authorization || !name || !type) return;
 
-      const request = async (url: string, method: 'GET' | 'DELETE') => {
-        try {
-          return await fetch(url, {
-            method,
-            headers: { Authorization: authorization },
-          });
-        } catch {
-          throw new Error(`SAT cleanup ${method} transport failed`);
-        }
-      };
       const lookup = async () => {
-        const response = await request(
+        const response = await requestCredential(
           `${apiUrl}?name=${encodeURIComponent(name)}&first=0&max=2`,
+          authorization,
           'GET'
         );
         if (!response.ok)
-          throw new Error(`SAT cleanup lookup failed (${response.status})`);
-        const matches: { id: string; name: string; type: string }[] =
+          throw new Error(
+            `Credential cleanup lookup failed (${response.status})`
+          );
+        const matches: { id: string; name: string; type?: string }[] =
           await response.json();
         if (
           !Array.isArray(matches) ||
           matches.length > 1 ||
           matches.some(
-            (item) => item.name !== name || item.type !== 'service_access_token'
+            (item) =>
+              item.name !== name ||
+              (type === 'service_access_token'
+                ? item.type !== type
+                : item.type !== undefined && item.type !== 'service_account')
           )
         ) {
           throw new Error(
-            'SAT cleanup lookup did not uniquely identify the fixture'
+            'Credential cleanup lookup did not uniquely identify the fixture'
           );
         }
         return matches;
@@ -58,9 +76,13 @@ const test = base.extend<{ satCleanup: CleanupState }>({
         .poll(async () => (await lookup()).length, { timeout: 10000 })
         .toBe(1);
       const [fixture] = await lookup();
-      const result = await request(`${apiUrl}/${fixture.id}`, 'DELETE');
+      const result = await requestCredential(
+        `${apiUrl}/${fixture.id}`,
+        authorization,
+        'DELETE'
+      );
       if (!result.ok)
-        throw new Error(`SAT cleanup delete failed (${result.status})`);
+        throw new Error(`Credential cleanup delete failed (${result.status})`);
       await expect
         .poll(async () => (await lookup()).length, { timeout: 10000 })
         .toBe(0);
@@ -73,10 +95,37 @@ const test = base.extend<{ satCleanup: CleanupState }>({
 test.use({ trace: 'off', screenshot: 'off', video: 'off' });
 
 async function openServiceAccountsPage(page: Page, search = '') {
+  const listResponse = page.waitForResponse(
+    (response) =>
+      response.request().method() === 'GET' &&
+      new URL(response.url()).pathname.endsWith('/apis/service_accounts/v1')
+  );
   await page.goto(`${SERVICE_ACCOUNTS_URL}${search}`);
   await expect(
     page.locator('[data-ouia-component-id="service-accounts-page-title"]')
   ).toBeVisible({ timeout: 30000 });
+  const response = await listResponse;
+  expect(
+    response.ok(),
+    `Service account list failed (${response.status()})`
+  ).toBe(true);
+}
+
+async function skipIfSatDisabled(page: Page) {
+  const createNew = page.getByRole('button', { name: 'Create new' });
+  const createToken = page.getByRole('button', {
+    name: 'Create service access token',
+  });
+  const createAccount = page.getByRole('link', {
+    name: 'Create service account',
+  });
+  await expect(createNew.or(createToken).or(createAccount).first()).toBeVisible(
+    { timeout: 30000 }
+  );
+  test.skip(
+    !(await createNew.isVisible()) && !(await createToken.isVisible()),
+    'SAT flag disabled for the Konflux test account'
+  );
 }
 
 test.describe('Service access token - authenticated journey', () => {
@@ -89,7 +138,7 @@ test.describe('Service access token - authenticated journey', () => {
 
   test('creates, filters, resets, and deletes only its own token', async ({
     page,
-    satCleanup,
+    credentialCleanup,
   }) => {
     const name = `sat-e2e-${Date.now()}-${Math.random()
       .toString(36)
@@ -99,7 +148,8 @@ test.describe('Service access token - authenticated journey', () => {
       name: 'List of created service accounts',
     });
     const row = table.getByRole('row').filter({ hasText: name });
-    satCleanup.name = name;
+    credentialCleanup.name = name;
+    credentialCleanup.type = 'service_access_token';
 
     page.on('request', (request) => {
       if (
@@ -107,23 +157,29 @@ test.describe('Service access token - authenticated journey', () => {
         request.url().includes('/apis/service_accounts/v1') &&
         !request.url().includes('/resetSecret')
       ) {
-        satCleanup.apiUrl = request.url().split('?')[0];
-        satCleanup.authorization = request.headers().authorization;
+        credentialCleanup.apiUrl = request.url().split('?')[0];
+        credentialCleanup.authorization = request.headers().authorization;
       }
     });
 
     await openServiceAccountsPage(page);
-    await expect(
-      page.getByRole('button', { name: 'Create new' }),
-      'SAT flag or create permission unavailable in stage'
-    ).toBeVisible();
-    await page.getByRole('button', { name: 'Create new' }).click();
-    await page.getByText('Service access token', { exact: true }).click();
+    await skipIfSatDisabled(page);
+    const createNew = page.getByRole('button', { name: 'Create new' });
+    if (await createNew.isVisible()) {
+      await createNew.click();
+      await page.getByText('Service access token', { exact: true }).click();
+    } else {
+      await page
+        .getByRole('button', { name: 'Create service access token' })
+        .click();
+    }
 
     const create = page.getByRole('dialog', {
       name: 'Create a service access token',
     });
-    await create.getByLabel('Name').fill(name);
+    await create
+      .getByRole('textbox', { name: /^Service access token name/i })
+      .fill(name);
     await create.getByLabel('Short description').fill(description);
     await create.getByRole('button', { name: 'Create' }).click();
 
@@ -216,24 +272,54 @@ test.describe('Service access token - authenticated journey', () => {
     ).toBeVisible();
     await expect(row).toHaveCount(0);
     await expect(page).toHaveURL(/type=service_access_token/);
-    satCleanup.deleted = true;
+    credentialCleanup.deleted = true;
   });
 
   test('keeps ordinary service accounts visible in the type-filtered list', async ({
     page,
+    credentialCleanup,
   }) => {
-    await openServiceAccountsPage(page, '?type=service_account');
+    page.on('request', (request) => {
+      if (
+        request.method() === 'GET' &&
+        new URL(request.url()).pathname.endsWith('/apis/service_accounts/v1')
+      ) {
+        credentialCleanup.apiUrl = request.url().split('?')[0];
+        credentialCleanup.authorization = request.headers().authorization;
+      }
+    });
+    await openServiceAccountsPage(page);
+    await skipIfSatDisabled(page);
+    const { apiUrl, authorization } = credentialCleanup;
+    if (!apiUrl || !authorization)
+      throw new Error('List request did not provide API access');
+
+    const name = `sa-e2e-${Date.now()}-${Math.random()
+      .toString(36)
+      .slice(2, 8)}`;
+    const response = await requestCredential(apiUrl, authorization, 'POST', {
+      name,
+      description: 'Playwright ordinary service account fixture',
+    });
+    if (!response.ok)
+      throw new Error(
+        `Service account fixture create failed (${response.status})`
+      );
+    credentialCleanup.name = name;
+    credentialCleanup.type = 'service_account';
+
+    await openServiceAccountsPage(
+      page,
+      `?name=${encodeURIComponent(name)}&type=service_account`
+    );
     const table = page.getByRole('table', {
       name: 'List of created service accounts',
     });
-    const rows = table.getByRole('rowgroup').last().getByRole('row');
+    const row = table.getByRole('row').filter({ hasText: name });
+    await expect(row).toBeVisible();
+    await expect(row.getByRole('cell').nth(2)).not.toBeEmpty();
     await expect(
-      rows.first(),
-      'stage needs an ordinary service account fixture'
-    ).toBeVisible();
-    await expect(rows.first().getByRole('cell').nth(2)).not.toBeEmpty();
-    await expect(
-      rows.first().locator('.pf-v6-c-label').getByText('Token', { exact: true })
+      row.locator('.pf-v6-c-label').getByText('Token', { exact: true })
     ).toHaveCount(0);
     await expect(page).toHaveURL(/type=service_account/);
   });
