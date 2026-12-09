@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "key": "d6fced3e80d1fd07a8b38b6ed59e1434192c505feb45657fd4ca0fafa5522c26",
-  "phase": "ready",
+  "phase": "completed",
   "repository": "RedHatInsights/service-accounts",
   "baseRef": "main",
   "sourceCommit": "2b2dbdf67cd097ad957ec4b2465b7538ae0130a5",
@@ -290,7 +290,9 @@
       "toolingCommitSha": "7b2e7f3871347b99bbe7ddd3bb3afd0e79b1bfd3",
       "pullRequestAssignees": [
         "aferd"
-      ]
+      ],
+      "pullRequestFinalized": true,
+      "pullRequestMerged": true
     },
     "ja": {
       "phase": "pr-created",
@@ -306,7 +308,9 @@
       "toolingCommitSha": "244a3f582298de07809f4f9d87dd04f87193698f",
       "pullRequestAssignees": [
         "aferd"
-      ]
+      ],
+      "pullRequestFinalized": true,
+      "pullRequestMerged": true
     },
     "ko": {
       "phase": "pr-created",
@@ -322,7 +326,9 @@
       "toolingCommitSha": "98848a4729c1f751ea0f784a703a73024257ddb4",
       "pullRequestAssignees": [
         "aferd"
-      ]
+      ],
+      "pullRequestFinalized": true,
+      "pullRequestMerged": true
     },
     "zh_cn": {
       "phase": "pr-created",
@@ -338,7 +344,9 @@
       "toolingCommitSha": "5be610ce37325f496f666c742270cb44554deecd",
       "pullRequestAssignees": [
         "aferd"
-      ]
+      ],
+      "pullRequestFinalized": true,
+      "pullRequestMerged": true
     }
   },
   "importAsyncRequestId": "1911661009"
