@@ -24,6 +24,22 @@ export async function disableCookiePrompt(page: Page): Promise<void> {
 }
 
 /**
+ * Fails with an actionable message when the page is the Akamai "Preprod
+ * Lockdown: Access Denied" interstitial rather than the app or SSO.
+ *
+ * This means the request reached the upstream console without being allowed
+ * through the lockdown — usually a baseURL pointing at the upstream console
+ * instead of the dev proxy, or a proxy route that is missing so the request
+ * fell through to the catch-all.
+ */
+export async function assertNotLockedDown(page: Page): Promise<void> {
+  await expect(
+    page.locator('text=Lockdown'),
+    'Preprod Lockdown page received - check baseURL and dev proxy routes'
+  ).toHaveCount(0);
+}
+
+/**
  * Performs SSO login using Red Hat Keycloak form.
  * Uses label-based selectors (matching learning-resources) for stability.
  */
@@ -32,10 +48,7 @@ export async function login(
   user: string,
   password: string
 ): Promise<void> {
-  await expect(
-    page.locator('text=Lockdown'),
-    'proxy config incorrect'
-  ).toHaveCount(0);
+  await assertNotLockedDown(page);
 
   await page.getByLabel('Red Hat login').first().fill(user);
   await page.getByRole('button', { name: 'Next' }).click();
@@ -53,6 +66,11 @@ export async function login(
 export async function ensureLoggedIn(page: Page): Promise<void> {
   await disableCookiePrompt(page);
   await page.goto('/', { waitUntil: 'load', timeout: 60000 });
+
+  // Check this before anything else. A lockdown/error interstitial has no SSO
+  // form, so every assertion below it fails with an unrelated "element not
+  // found" instead of naming the real problem.
+  await assertNotLockedDown(page);
 
   const loggedIn = await page.getByText('Hi,').isVisible();
 

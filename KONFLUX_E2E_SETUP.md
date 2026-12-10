@@ -152,6 +152,21 @@ The pipeline requires `taskRunSpecs` to mount the app Caddyfile. This is already
 - Verify proxy routes are correct (`/apps/service-accounts*` → port 8000)
 - Check that credentials (e2e-hcc-env-url) are set for proxy fallback
 
+### E2E tests fail: "Preprod Lockdown: Access Denied" / no SSO form
+The browser received the Akamai lockdown interstitial (HTTP 403) instead of the
+console, so there is no `#username-verification` field to fill. This is **not**
+a problem with the E2E user's account — no credentials were ever submitted.
+
+- Confirm `PLAYWRIGHT_BASE_URL` is the dev proxy (`https://stage.foo.redhat.com:1337/`),
+  set via the `e2e-base-url` pipeline param. If `baseURL` resolves to
+  `HCC_ENV_URL` the browser talks to the upstream console directly and is
+  guaranteed to hit lockdown.
+- Confirm the request path is covered by a local route in the proxy ConfigMap.
+  Anything not matched falls through to the upstream console.
+- If the dev proxy itself returns the lockdown page for upstream routes, the
+  tenant's egress is not permitted through Akamai preprod lockdown. That needs
+  the platform team — it cannot be fixed from this repository.
+
 ### Plumber generates wrong routes
 - Use `--frontend-yaml deploy/frontend.yml` with correct path
 - Run from service-accounts repo directory if paths are relative
