@@ -12,7 +12,9 @@ import {
 } from '@patternfly/react-core';
 import React, { VoidFunctionComponent } from 'react';
 import { FormattedMessage, defineMessages, useIntl } from 'react-intl';
+import { AppLink } from '../../shared/AppLink';
 import { appendTo } from '../../shared/utils';
+import { useLocation } from 'react-router-dom';
 
 const messages = defineMessages({
   title: {
@@ -77,6 +79,7 @@ export const ResetModal: VoidFunctionComponent<ResetModalProps> = ({
   isSat = false,
   satError,
 }) => {
+  const { search } = useLocation();
   const intl = useIntl();
   const title = intl.formatMessage(isSat ? messages.satTitle : messages.title);
   return (
@@ -134,8 +137,11 @@ export const ResetModal: VoidFunctionComponent<ResetModalProps> = ({
         <Button
           key="cancel"
           variant="link"
-          onClick={onClose}
+          component={(props) => (
+            <AppLink {...props} to={{ pathname: '', search }} />
+          )}
           isDisabled={isSat && isResetting}
+          isAriaDisabled={isSat && isResetting}
           ouiaId="resetmodal-cancel-button"
         >
           {intl.formatMessage(messages.cancelButton)}
