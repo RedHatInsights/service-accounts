@@ -91,11 +91,16 @@ const ListServiceAccountsPage = () => {
   );
 
   const queryClient = useQueryClient();
-  const createToken = async (name: string, description: string) => {
+  const createToken = async (
+    name: string,
+    description: string,
+    expirationDays: 30 | 60 | 90
+  ) => {
     const token = await auth.getToken();
     return createServiceAccessToken({
       name,
       description,
+      expirationDays,
       token: token as string,
       sso: getEnvironmentDetails()?.sso as string,
     });

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-webpack5';
-import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import React, { useState } from 'react';
 import { ServiceAccessTokenUnavailableError } from '../../shared/createServiceAccessToken';
 import {
@@ -15,9 +15,15 @@ const exampleCredentials: CreatedServiceAccessToken = {
 const StoryFlow = ({
   shouldFail = false,
   unsupportedBackend = false,
+  onCreate,
 }: {
   shouldFail?: boolean;
   unsupportedBackend?: boolean;
+  onCreate?: (
+    name: string,
+    description: string,
+    expirationDays: 30 | 60 | 90
+  ) => void;
 }) => {
   const [isOpen, setIsOpen] = useState(true);
   return (
@@ -25,7 +31,8 @@ const StoryFlow = ({
       <button onClick={() => setIsOpen(true)}>Open token creation</button>
       {isOpen && (
         <CreateServiceAccessTokenFlow
-          createToken={async () => {
+          createToken={async (name, description, expirationDays) => {
+            onCreate?.(name, description, expirationDays);
             if (unsupportedBackend)
               throw new ServiceAccessTokenUnavailableError();
             if (shouldFail)
@@ -42,7 +49,8 @@ const StoryFlow = ({
 const meta: Meta<typeof StoryFlow> = {
   title: 'User Journeys/Service Access Tokens/Create',
   component: StoryFlow,
-  tags: ['autodocs'],
+  args: { onCreate: fn() },
+  tags: ['autodocs', 'rhc-54014'],
   parameters: {
     docs: {
       description: {
@@ -57,10 +65,15 @@ export default meta;
 type Story = StoryObj<typeof StoryFlow>;
 
 export const CreateAndCopyOnce: Story = {
-  play: async () => {
+  play: async ({ args }) => {
     const page = within(document.body);
     const create = page.getByRole('button', { name: 'Create' });
     expect(create).toBeDisabled();
+    const expiration = page.getByLabelText(/Expiration/);
+    expect(expiration).toHaveValue('');
+    expect(page.getByRole('option', { name: '30 days' })).toBeInTheDocument();
+    expect(page.getByRole('option', { name: '60 days' })).toBeInTheDocument();
+    expect(page.getByRole('option', { name: '90 days' })).toBeInTheDocument();
 
     await userEvent.click(
       page.getByRole('button', {
@@ -80,7 +93,14 @@ export const CreateAndCopyOnce: Story = {
       page.getByLabelText(/Short description/),
       'Build access'
     );
+    expect(create).toBeDisabled();
+    await userEvent.selectOptions(expiration, '30');
     await userEvent.click(create);
+    expect(args.onCreate).toHaveBeenCalledWith(
+      'automation-token',
+      'Build access',
+      30
+    );
 
     await waitFor(() =>
       expect(
@@ -113,7 +133,7 @@ export const CreateAndCopyOnce: Story = {
 
 export const FailedCreation: Story = {
   args: { shouldFail: true },
-  play: async () => {
+  play: async ({ args }) => {
     const page = within(document.body);
     await userEvent.type(
       page.getByRole('textbox', { name: /^Service access token name/ }),
@@ -123,7 +143,13 @@ export const FailedCreation: Story = {
       page.getByLabelText(/Short description/),
       'Build access'
     );
+    await userEvent.selectOptions(page.getByLabelText(/Expiration/), '60');
     await userEvent.click(page.getByRole('button', { name: 'Create' }));
+    expect(args.onCreate).toHaveBeenCalledWith(
+      'automation-token',
+      'Build access',
+      60
+    );
     await waitFor(() =>
       expect(
         page.getByText(
@@ -139,7 +165,7 @@ export const FailedCreation: Story = {
 
 export const UnsupportedBackend: Story = {
   args: { unsupportedBackend: true },
-  play: async () => {
+  play: async ({ args }) => {
     const page = within(document.body);
     await userEvent.type(
       page.getByRole('textbox', { name: /^Service access token name/ }),
@@ -149,7 +175,13 @@ export const UnsupportedBackend: Story = {
       page.getByLabelText(/Short description/),
       'Build access'
     );
+    await userEvent.selectOptions(page.getByLabelText(/Expiration/), '90');
     await userEvent.click(page.getByRole('button', { name: 'Create' }));
+    expect(args.onCreate).toHaveBeenCalledWith(
+      'automation-token',
+      'Build access',
+      90
+    );
     await waitFor(() =>
       expect(
         page.getByText(/not available in this environment yet/)

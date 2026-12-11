@@ -98,6 +98,10 @@ const messages = defineMessages({
     id: 'serviceAccounts.table.column.timeCreated',
     defaultMessage: 'Time created',
   },
+  columnExpiration: {
+    id: 'serviceAccounts.table.column.expiration',
+    defaultMessage: 'Expiration',
+  },
   columnActionsSr: {
     id: 'serviceAccounts.table.column.actionsSr',
     defaultMessage: 'Actions',
@@ -467,6 +471,19 @@ export const ServiceAccountsTable: FunctionComponent<
               : sa.clientId,
             sa.createdBy,
             <DateFormat key={`date-${sa.id}`} date={sa.createdAt * 1000} />,
+            ...(isSatEnabled
+              ? [
+                  sa.type === 'service_access_token' && sa.expiresAt != null ? (
+                    <DateFormat
+                      key={`expiration-${sa.id}`}
+                      date={sa.expiresAt * 1000}
+                      type="exact"
+                    />
+                  ) : (
+                    '—'
+                  ),
+                ]
+              : []),
             {
               cell: <ActionsColumn items={getRowActions(sa)} />,
               props: { isActionCell: true },
@@ -497,6 +514,7 @@ export const ServiceAccountsTable: FunctionComponent<
         cell: intl.formatMessage(messages.columnTimeCreated),
         props: { sort: getSortParams(4), modifier: 'nowrap' },
       },
+      ...(isSatEnabled ? [intl.formatMessage(messages.columnExpiration)] : []),
       {
         cell: '',
         props: {

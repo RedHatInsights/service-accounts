@@ -3,6 +3,8 @@ import {
   Button,
   Form,
   FormGroup,
+  FormSelect,
+  FormSelectOption,
   Icon,
   Modal,
   ModalBody,
@@ -40,6 +42,18 @@ const messages = defineMessages({
     id: 'serviceAccounts.token.create.description',
     defaultMessage: 'Short description',
   },
+  expiration: {
+    id: 'serviceAccounts.token.create.expiration',
+    defaultMessage: 'Expiration',
+  },
+  selectExpiration: {
+    id: 'serviceAccounts.token.create.selectExpiration',
+    defaultMessage: 'Select expiration',
+  },
+  days: {
+    id: 'serviceAccounts.token.create.days',
+    defaultMessage: '{days} days',
+  },
   create: {
     id: 'serviceAccounts.token.create.button',
     defaultMessage: 'Create',
@@ -72,7 +86,8 @@ export type CreatedServiceAccessToken = {
 export type CreateServiceAccessTokenFlowProps = {
   createToken: (
     name: string,
-    description: string
+    description: string,
+    expirationDays: 30 | 60 | 90
   ) => Promise<CreatedServiceAccessToken>;
   onClose: () => void;
   onCreated?: () => void;
@@ -84,6 +99,7 @@ export const CreateServiceAccessTokenFlow: FunctionComponent<
   const intl = useIntl();
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
+  const [expirationDays, setExpirationDays] = useState<30 | 60 | 90>();
   const [isCreating, setIsCreating] = useState(false);
   const [error, setError] = useState<
     'request' | 'unexpected' | 'unavailable' | null
@@ -99,12 +115,17 @@ export const CreateServiceAccessTokenFlow: FunctionComponent<
 
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!name.trim() || !description.trim() || isCreating) return;
+    if (!name.trim() || !description.trim() || !expirationDays || isCreating)
+      return;
 
     setIsCreating(true);
     setError(null);
     try {
-      const result = await createToken(name.trim(), description.trim());
+      const result = await createToken(
+        name.trim(),
+        description.trim(),
+        expirationDays
+      );
       if (!result.username || !result.token)
         throw new Error('Missing token credentials');
       setCredentials(result);
@@ -201,6 +222,35 @@ export const CreateServiceAccessTokenFlow: FunctionComponent<
               maxLength={255}
             />
           </FormGroup>
+          <FormGroup
+            isRequired
+            label={intl.formatMessage(messages.expiration)}
+            fieldId="sat-expiration"
+          >
+            <FormSelect
+              id="sat-expiration"
+              value={expirationDays?.toString() || ''}
+              onChange={(_event, value) => {
+                if (value === '30' || value === '60' || value === '90') {
+                  setExpirationDays(Number(value) as 30 | 60 | 90);
+                }
+              }}
+              isRequired
+            >
+              <FormSelectOption
+                value=""
+                label={intl.formatMessage(messages.selectExpiration)}
+                isDisabled
+              />
+              {[30, 60, 90].map((days) => (
+                <FormSelectOption
+                  key={days}
+                  value={days.toString()}
+                  label={intl.formatMessage(messages.days, { days })}
+                />
+              ))}
+            </FormSelect>
+          </FormGroup>
         </Form>
       </ModalBody>
       <ModalFooter>
@@ -209,7 +259,9 @@ export const CreateServiceAccessTokenFlow: FunctionComponent<
           type="submit"
           form="sat-create-form"
           isLoading={isCreating}
-          isDisabled={!name.trim() || !description.trim() || isCreating}
+          isDisabled={
+            !name.trim() || !description.trim() || !expirationDays || isCreating
+          }
         >
           {intl.formatMessage(messages.create)}
         </Button>
