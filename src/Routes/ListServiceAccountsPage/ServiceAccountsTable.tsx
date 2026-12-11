@@ -55,6 +55,7 @@ import { SortByField, SortOrder } from '../../shared/fetchServiceAccounts';
 import {
   DEFAULT_SORT_FIELD,
   DEFAULT_SORT_ORDER,
+  ENABLE_TYPE_FILTER,
   FILTER_DEBOUNCE_MS,
   OUIA_ID,
   PER_PAGE_OPTIONS,
@@ -70,6 +71,7 @@ import {
   createTypeFilterParamsUpdater,
 } from './urlParams';
 import { CreateCredentialButton } from './CreateCredentialButton';
+import './ServiceAccountsTable.css';
 
 const messages = defineMessages({
   columnName: {
@@ -108,6 +110,10 @@ const messages = defineMessages({
     id: 'serviceAccounts.table.filter.clientIdPlaceholder',
     defaultMessage: 'Filter by client ID',
   },
+  filterClientIdOrUsernamePlaceholder: {
+    id: 'serviceAccounts.table.filter.clientIdOrUsernamePlaceholder',
+    defaultMessage: 'Filter by client ID / username',
+  },
   filterOwnerPlaceholder: {
     id: 'serviceAccounts.table.filter.ownerPlaceholder',
     defaultMessage: 'Filter by owner',
@@ -135,6 +141,10 @@ const messages = defineMessages({
   actionDelete: {
     id: 'serviceAccounts.table.action.delete',
     defaultMessage: 'Delete service account',
+  },
+  actionDeleteToken: {
+    id: 'serviceAccounts.table.action.deleteToken',
+    defaultMessage: 'Delete service access token',
   },
   paginationOf: {
     id: 'serviceAccounts.table.pagination.of',
@@ -191,6 +201,7 @@ export const ServiceAccountsTable: FunctionComponent<
   const isSortingEnabled = useFlag('platform.service-accounts.sorting');
   const isFilteringEnabled = useFlag('platform.service-accounts.filtering');
   const isSatEnabled = useFlag('platform.service-accounts.sat');
+  const isTypeFilterEnabled = isSatEnabled && ENABLE_TYPE_FILTER;
 
   const [isOrgAdmin, setIsOrgAdmin] = useState<boolean | undefined>();
   const [isRbacAdmin, setIsRbacAdmin] = useState<boolean | undefined>();
@@ -260,10 +271,10 @@ export const ServiceAccountsTable: FunctionComponent<
 
   /** Type filter value read from URL (not debounced). */
   const typeFilterValue = useMemo(() => {
-    if (!isSatEnabled) return '';
+    if (!isTypeFilterEnabled) return '';
     const raw = searchParams.get('type') || '';
     return isValidServiceAccountType(raw) ? raw : '';
-  }, [searchParams, isSatEnabled]);
+  }, [searchParams, isTypeFilterEnabled]);
 
   const [filterInputs, setFilterInputs] =
     useState<Record<TextFilterKey, string>>(urlTextFilters);
@@ -341,8 +352,8 @@ export const ServiceAccountsTable: FunctionComponent<
     () =>
       isFilteringEnabled &&
       (TEXT_FILTER_KEYS.some((key) => filterInputs[key]) ||
-        (isSatEnabled && !!typeFilterValue)),
-    [isFilteringEnabled, isSatEnabled, filterInputs, typeFilterValue]
+        (isTypeFilterEnabled && !!typeFilterValue)),
+    [isFilteringEnabled, isTypeFilterEnabled, filterInputs, typeFilterValue]
   );
 
   const canChange = useCallback(
@@ -387,21 +398,47 @@ export const ServiceAccountsTable: FunctionComponent<
           sa.type === 'service_access_token'
             ? 'reset-service-access-token-button'
             : 'reset-credentials-service-account-button',
-        onClick: () => navigate(mergeToBasename(`reset/${sa.id}`)),
+        onClick: () =>
+          navigate(
+            mergeToBasename({
+              pathname: `reset/${sa.id}`,
+              search: searchParams.toString(),
+            })
+          ),
       };
       return sa.type === 'service_access_token'
-        ? [reset]
+        ? [
+            reset,
+            {
+              title: intl.formatMessage(messages.actionDeleteToken),
+              isDisabled: !canChange(sa),
+              ouiaId: 'delete-service-access-token-button',
+              onClick: () =>
+                navigate(
+                  mergeToBasename({
+                    pathname: `delete/${sa.id}`,
+                    search: searchParams.toString(),
+                  })
+                ),
+            },
+          ]
         : [
             reset,
             {
               title: intl.formatMessage(messages.actionDelete),
               isDisabled: !canChange(sa),
               ouiaId: 'delete-service-account-button',
-              onClick: () => navigate(mergeToBasename(`delete/${sa.id}`)),
+              onClick: () =>
+                navigate(
+                  mergeToBasename({
+                    pathname: `delete/${sa.id}`,
+                    search: searchParams.toString(),
+                  })
+                ),
             },
           ];
     },
-    [canChange, navigate, intl]
+    [canChange, navigate, intl, searchParams]
   );
 
   const rows: DataViewTr[] = useMemo(
@@ -423,7 +460,11 @@ export const ServiceAccountsTable: FunctionComponent<
               sa.name
             ),
             sa.description,
-            sa.clientId,
+            isSatEnabled &&
+            sa.type === 'service_access_token' &&
+            sa.serviceAccessTokenId
+              ? sa.serviceAccessTokenId
+              : sa.clientId,
             sa.createdBy,
             <DateFormat key={`date-${sa.id}`} date={sa.createdAt * 1000} />,
             {
@@ -454,7 +495,7 @@ export const ServiceAccountsTable: FunctionComponent<
       intl.formatMessage(messages.columnOwner),
       {
         cell: intl.formatMessage(messages.columnTimeCreated),
-        props: { sort: getSortParams(4) },
+        props: { sort: getSortParams(4), modifier: 'nowrap' },
       },
       {
         cell: '',
@@ -536,9 +577,9 @@ export const ServiceAccountsTable: FunctionComponent<
               }}
               values={{
                 ...filterInputs,
-                ...(isSatEnabled && {
-                  type: typeFilterValue ? [typeFilterValue] : [],
-                }),
+                ...(isTypeFilterEnabled
+                  ? { type: typeFilterValue ? [typeFilterValue] : [] }
+                  : {}),
               }}
             >
               <DataViewTextFilter
@@ -549,9 +590,15 @@ export const ServiceAccountsTable: FunctionComponent<
               />
               <DataViewTextFilter
                 filterId="clientId"
-                title={intl.formatMessage(messages.columnClientId)}
+                title={intl.formatMessage(
+                  isSatEnabled
+                    ? messages.columnClientIdOrUsername
+                    : messages.columnClientId
+                )}
                 placeholder={intl.formatMessage(
-                  messages.filterClientIdPlaceholder
+                  isSatEnabled
+                    ? messages.filterClientIdOrUsernamePlaceholder
+                    : messages.filterClientIdPlaceholder
                 )}
                 ouiaId={`${OUIA_ID}-filter-clientId`}
               />
@@ -563,7 +610,7 @@ export const ServiceAccountsTable: FunctionComponent<
                 )}
                 ouiaId={`${OUIA_ID}-filter-creator`}
               />
-              {isSatEnabled && (
+              {isTypeFilterEnabled && (
                 <DataViewCheckboxFilter
                   filterId="type"
                   title={intl.formatMessage(messages.filterTypeTitle)}

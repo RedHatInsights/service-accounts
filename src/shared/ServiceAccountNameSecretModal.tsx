@@ -44,6 +44,10 @@ const messages = defineMessages({
     id: 'serviceAccounts.credentials.successTitle',
     defaultMessage: 'Credentials successfully generated',
   },
+  resetTitle: {
+    id: 'serviceAccounts.credentials.resetTitle',
+    defaultMessage: 'Credentials reset',
+  },
   connectBody: {
     id: 'serviceAccounts.credentials.connectBody',
     defaultMessage:
@@ -94,17 +98,20 @@ type Props =
   | {
       serviceAccount: NewServiceAccount;
       serviceAccessToken?: never;
-      onClose?: never;
+      isReset?: boolean;
+      onClose?: () => void;
     }
   | {
       serviceAccount?: never;
       serviceAccessToken: { username: string; token: string };
+      isReset?: boolean;
       onClose: () => void;
     };
 
 export const ServiceAccountNameSecretModal: VoidFunctionComponent<Props> = ({
   serviceAccount,
   serviceAccessToken,
+  isReset = false,
   onClose,
 }) => {
   const [confirmationCheckbox, confirm] = useState(false);
@@ -156,7 +163,9 @@ export const ServiceAccountNameSecretModal: VoidFunctionComponent<Props> = ({
           <EmptyState
             headingLevel="h2"
             icon={KeyIcon}
-            titleText={intl.formatMessage(messages.successTitle)}
+            titleText={intl.formatMessage(
+              isReset ? messages.resetTitle : messages.successTitle
+            )}
           >
             <EmptyStateFooter>
               <Content>

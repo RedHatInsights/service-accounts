@@ -14,9 +14,9 @@ describe('serviceAccountTypes', () => {
     expect(SERVICE_ACCOUNT_TYPES.service_account).toBe('Service account');
   });
 
-  it('maps service_access_token to "Service Access Token"', () => {
+  it('maps service_access_token to "Service access token"', () => {
     expect(SERVICE_ACCOUNT_TYPES.service_access_token).toBe(
-      'Service Access Token'
+      'Service access token'
     );
   });
 
@@ -39,7 +39,7 @@ describe('serviceAccountTypes', () => {
       expect(SERVICE_ACCOUNT_TYPE_OPTIONS).toEqual(
         expect.arrayContaining([
           { label: 'Service account', value: 'service_account' },
-          { label: 'Service Access Token', value: 'service_access_token' },
+          { label: 'Service access token', value: 'service_access_token' },
         ])
       );
     });

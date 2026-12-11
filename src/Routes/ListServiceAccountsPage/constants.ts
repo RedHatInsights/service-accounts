@@ -26,6 +26,13 @@ export const SORT_FIELD_TO_INDEX: Record<SortByField, number> = {
 export const DEFAULT_SORT_FIELD: SortByField = 'name';
 export const DEFAULT_SORT_ORDER: SortOrder = 'asc';
 
+/**
+ * Whether the type filter is shown in the Service Accounts list.
+ * Disabled until CIAM-12952 (SSO API type filtering) is deployed.
+ * Set to `true` to re-enable.
+ */
+export const ENABLE_TYPE_FILTER = false;
+
 /** Text-input filter keys (debounced). */
 export const TEXT_FILTER_KEYS = ['name', 'clientId', 'creator'] as const;
 export type TextFilterKey = (typeof TEXT_FILTER_KEYS)[number];

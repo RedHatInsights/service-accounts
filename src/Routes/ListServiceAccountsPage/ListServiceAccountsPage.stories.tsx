@@ -343,6 +343,7 @@ Complete end-to-end user flows for the Service Accounts application.
 - **Create Service Account Journey**: Full create flow with validation
 - **Create Service Access Token Journey**: SAT create request and one-time credential reveal
 - **Delete Service Account Journey**: Full delete flow with confirmation
+- **Delete Service Access Token Journey**: SAT deletion, cancellation, and failure
 - **Reset Service Account Journey**: Full reset credentials flow
 - **Reset Service Access Token Journey**: SAT warning and one-time token reveal
         `,
@@ -410,7 +411,10 @@ export const CreateServiceAccessTokenJourney: Story = {
     );
     const create = modal.getByRole('button', { name: 'Create' });
     expect(create).toBeDisabled();
-    await userEvent.type(modal.getByLabelText(/^Name/), 'build-token');
+    await userEvent.type(
+      modal.getByLabelText(/^Service access token name/),
+      'build-token'
+    );
     await userEvent.type(
       modal.getByLabelText(/^Short description/),
       'Build access'
@@ -436,10 +440,7 @@ export const CreateServiceAccessTokenJourney: Story = {
       expect(canvas.getByText('build-token')).toBeInTheDocument()
     );
     expect(page.queryByDisplayValue(/^secret-/)).not.toBeInTheDocument();
-    expect(
-      canvas.getByText(usernameValue.replace(/^\|service-account-/, ''))
-    ).toBeInTheDocument();
-    expect(canvas.queryByText(usernameValue)).not.toBeInTheDocument();
+    expect(canvas.getByText(usernameValue)).toBeInTheDocument();
   },
 };
 
@@ -464,6 +465,58 @@ export const CreateTokenFromEmptyState: Story = {
     );
     expect(page.getByText('Create a service access token')).toBeInTheDocument();
     await userEvent.click(page.getByRole('button', { name: 'Cancel' }));
+  },
+};
+
+export const CreateTokenFromPopulatedListWithoutAdminRole: Story = {
+  globals: { satFlag: 'enabled' },
+  parameters: {
+    orgAdmin: false,
+    permissions: [],
+    msw: { handlers: createStatefulHandlers(mockServiceAccounts) },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await waitFor(() =>
+      expect(canvas.getByText('my-api-service')).toBeInTheDocument()
+    );
+    await userEvent.click(canvas.getByRole('button', { name: 'Create new' }));
+    await userEvent.click(
+      within(document.body).getByText('Service access token')
+    );
+    expect(
+      within(document.body).getByRole('dialog', {
+        name: 'Create a service access token',
+      })
+    ).toBeInTheDocument();
+  },
+};
+
+export const CreateTokenFromEmptyStateWithoutAdminRole: Story = {
+  globals: { satFlag: 'enabled' },
+  parameters: {
+    orgAdmin: false,
+    permissions: [],
+    msw: { handlers: createStatefulHandlers([]) },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await waitFor(() =>
+      expect(
+        canvas.getByText('No service accounts or service access tokens yet')
+      ).toBeInTheDocument()
+    );
+    expect(
+      canvas.getByRole('link', { name: 'Create service account' })
+    ).toBeInTheDocument();
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Create service access token' })
+    );
+    expect(
+      within(document.body).getByRole('dialog', {
+        name: 'Create a service access token',
+      })
+    ).toBeInTheDocument();
   },
 };
 
@@ -796,8 +849,102 @@ export const ResetServiceAccountJourney: Story = {
   },
 };
 
+export const KeepFiltersAcrossServiceAccountActions: Story = {
+  args: { initialRoute: '/iam/service-accounts?name=my-api-service' },
+  parameters: {
+    msw: { handlers: createStatefulHandlers(mockServiceAccounts) },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await waitFor(() =>
+      expect(
+        canvas.getByRole('row', { name: /my-api-service/ })
+      ).toBeInTheDocument()
+    );
+    expect(canvas.queryByText('data-pipeline')).not.toBeInTheDocument();
+
+    const row = canvas.getByRole('row', { name: /my-api-service/ });
+    const buttons = row.querySelectorAll('button');
+    await userEvent.click(buttons[buttons.length - 1]);
+    await userEvent.click(
+      await within(document.body).findByText('Reset credentials')
+    );
+    const reset = within(
+      await within(document.body).findByRole('dialog', {
+        name: 'Reset service account credentials?',
+      })
+    );
+    expect(canvas.queryByText('data-pipeline')).not.toBeInTheDocument();
+    await userEvent.click(reset.getByRole('link', { name: 'Cancel' }));
+    await waitForModalClose();
+
+    const updatedButtons = canvas
+      .getByRole('row', { name: /my-api-service/ })
+      .querySelectorAll('button');
+    await userEvent.click(updatedButtons[updatedButtons.length - 1]);
+    await userEvent.click(
+      await within(document.body).findByText('Delete service account')
+    );
+    const deletion = within(await within(document.body).findByRole('dialog'));
+    expect(canvas.queryByText('data-pipeline')).not.toBeInTheDocument();
+    await userEvent.click(deletion.getByRole('button', { name: 'Cancel' }));
+    await waitForModalClose();
+    expect(
+      canvas.getByRole('row', { name: /my-api-service/ })
+    ).toBeInTheDocument();
+    expect(canvas.queryByText('data-pipeline')).not.toBeInTheDocument();
+
+    const resetButtons = canvas
+      .getByRole('row', { name: /my-api-service/ })
+      .querySelectorAll('button');
+    await userEvent.click(resetButtons[resetButtons.length - 1]);
+    await userEvent.click(
+      await within(document.body).findByText('Reset credentials')
+    );
+    await userEvent.click(
+      within(await within(document.body).findByRole('dialog')).getByRole(
+        'button',
+        { name: 'Reset' }
+      )
+    );
+    const credentials = within(
+      await within(document.body).findByRole('dialog', {
+        name: 'Service account credentials',
+      })
+    );
+    await userEvent.click(
+      credentials.getByLabelText('I have copied the client ID and secret')
+    );
+    await userEvent.click(credentials.getByRole('button', { name: 'Close' }));
+    await waitForModalClose();
+    expect(canvas.queryByText('data-pipeline')).not.toBeInTheDocument();
+
+    const deleteButtons = canvas
+      .getByRole('row', { name: /my-api-service/ })
+      .querySelectorAll('button');
+    await userEvent.click(deleteButtons[deleteButtons.length - 1]);
+    await userEvent.click(
+      await within(document.body).findByText('Delete service account')
+    );
+    await userEvent.click(
+      within(await within(document.body).findByRole('dialog')).getByRole(
+        'button',
+        { name: 'Delete' }
+      )
+    );
+    await waitFor(() =>
+      expect(
+        canvas.getByText(
+          'No results match the filter criteria. Clear all filters and try again.'
+        )
+      ).toBeInTheDocument()
+    );
+    expect(canvas.queryByText('data-pipeline')).not.toBeInTheDocument();
+  },
+};
+
 async function openSatReset(canvas: ReturnType<typeof within>) {
-  const row = canvas.getByText('build-token').closest('tr') as HTMLElement;
+  const row = canvas.getByRole('row', { name: /build-token/ });
   const buttons = row.querySelectorAll('button');
   await userEvent.click(buttons[buttons.length - 1]);
   await userEvent.click(
@@ -812,17 +959,24 @@ async function openSatReset(canvas: ReturnType<typeof within>) {
 
 export const ResetServiceAccessTokenJourney: Story = {
   globals: { satFlag: 'enabled' },
+  args: { initialRoute: '/iam/service-accounts?name=build-token' },
   parameters: {
     msw: {
-      handlers: createStatefulHandlers([mockServiceAccessToken]),
+      handlers: createStatefulHandlers([
+        mockServiceAccessToken,
+        mockServiceAccounts[0],
+      ]),
     },
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const page = within(document.body);
     await waitFor(() =>
-      expect(canvas.getByText('build-token')).toBeInTheDocument()
+      expect(
+        canvas.getByRole('row', { name: /build-token/ })
+      ).toBeInTheDocument()
     );
+    expect(canvas.queryByText('my-api-service')).not.toBeInTheDocument();
     expect(canvas.getByText('Token').closest('.pf-v6-c-label')).toHaveClass(
       'pf-m-blue'
     );
@@ -844,9 +998,7 @@ export const ResetServiceAccessTokenJourney: Story = {
     expect(
       credentials.getByDisplayValue('|service-account-client-sat-123')
     ).toBeInTheDocument();
-    expect(
-      credentials.getByText('Credentials successfully generated')
-    ).toBeInTheDocument();
+    expect(credentials.getByText('Credentials reset')).toBeInTheDocument();
     expect(credentials.getByText('Username')).toBeInTheDocument();
     expect(credentials.getByText('Token')).toBeInTheDocument();
     expect(credentials.getByDisplayValue(/^new-secret-/)).toBeInTheDocument();
@@ -860,6 +1012,7 @@ export const ResetServiceAccessTokenJourney: Story = {
     await waitFor(() =>
       expect(page.queryByDisplayValue(/^new-secret-/)).not.toBeInTheDocument()
     );
+    expect(canvas.queryByText('my-api-service')).not.toBeInTheDocument();
     const secondConfirmation = await openSatReset(canvas);
     expect(
       secondConfirmation.queryByDisplayValue(/^new-secret-/)
@@ -898,7 +1051,7 @@ export const FailedServiceAccessTokenReset: Story = {
       ).toBeInTheDocument()
     );
     expect(
-      within(document.body).queryByText('Credentials successfully generated')
+      within(document.body).queryByText('Credentials reset')
     ).not.toBeInTheDocument();
   },
 };
@@ -931,7 +1084,7 @@ export const UnconfirmedServiceAccessTokenReset: Story = {
       ).toBeInTheDocument()
     );
     expect(
-      within(document.body).queryByText('Credentials successfully generated')
+      within(document.body).queryByText('Credentials reset')
     ).not.toBeInTheDocument();
   },
 };
@@ -955,6 +1108,160 @@ export const ServiceAccessTokenResetFlagDisabled: Story = {
       ).not.toBeInTheDocument()
     );
     expect(canvas.queryByText('build-token')).not.toBeInTheDocument();
+  },
+};
+
+async function openSatDelete(canvas: ReturnType<typeof within>) {
+  const row = canvas.getByRole('row', { name: /build-token/ });
+  const buttons = row.querySelectorAll('button');
+  await userEvent.click(buttons[buttons.length - 1]);
+  await userEvent.click(
+    await within(document.body).findByText('Delete service access token')
+  );
+  return within(
+    await within(document.body).findByRole('dialog', {
+      name: /Delete service access token\?/,
+    })
+  );
+}
+
+export const DeleteServiceAccessTokenJourney: Story = {
+  globals: { satFlag: 'enabled' },
+  parameters: {
+    msw: {
+      handlers: createStatefulHandlers([
+        mockServiceAccessToken,
+        mockServiceAccounts[0],
+      ]),
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await waitFor(() =>
+      expect(
+        canvas.getByRole('row', { name: /build-token/ })
+      ).toBeInTheDocument()
+    );
+    const confirmation = await openSatDelete(canvas);
+    expect(confirmation.getByText(/revokes this token/)).toBeInTheDocument();
+    expect(
+      confirmation.getByText(/permanently removes it/)
+    ).toBeInTheDocument();
+    await userEvent.click(confirmation.getByRole('button', { name: 'Delete' }));
+
+    await waitFor(() =>
+      expect(canvas.queryByText('build-token')).not.toBeInTheDocument()
+    );
+    expect(canvas.getByText('my-api-service')).toBeInTheDocument();
+    expect(within(document.body).queryByRole('dialog')).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(canvas.getAllByText(/1 - 1/).length).toBeGreaterThan(0)
+    );
+  },
+};
+
+export const CancelServiceAccessTokenDelete: Story = {
+  globals: { satFlag: 'enabled' },
+  args: { initialRoute: '/iam/service-accounts?name=build-token' },
+  parameters: {
+    msw: {
+      handlers: createStatefulHandlers([
+        mockServiceAccessToken,
+        mockServiceAccounts[0],
+      ]),
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await waitFor(() =>
+      expect(
+        canvas.getByRole('row', { name: /build-token/ })
+      ).toBeInTheDocument()
+    );
+    const confirmation = await openSatDelete(canvas);
+    await userEvent.click(confirmation.getByRole('button', { name: 'Cancel' }));
+    await waitFor(() =>
+      expect(
+        within(document.body).queryByRole('dialog')
+      ).not.toBeInTheDocument()
+    );
+    expect(
+      canvas.getByRole('row', { name: /build-token/ })
+    ).toBeInTheDocument();
+    expect(canvas.queryByText('my-api-service')).not.toBeInTheDocument();
+  },
+};
+
+export const FailedServiceAccessTokenDelete: Story = {
+  globals: { satFlag: 'enabled' },
+  parameters: {
+    msw: {
+      handlers: [
+        http.delete(
+          '*/apis/service_accounts/v1/sat-001',
+          () => new HttpResponse(null, { status: 403 })
+        ),
+        ...createStatefulHandlers([mockServiceAccessToken]),
+      ],
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await waitFor(() =>
+      expect(canvas.getByText('build-token')).toBeInTheDocument()
+    );
+    const confirmation = await openSatDelete(canvas);
+    await userEvent.click(confirmation.getByRole('button', { name: 'Delete' }));
+    await waitFor(() =>
+      expect(
+        confirmation.getByText(
+          'The service access token could not be deleted. Try again.'
+        )
+      ).toBeInTheDocument()
+    );
+    expect(canvas.getByText('build-token')).toBeInTheDocument();
+  },
+};
+
+export const ServiceAccessTokenDeleteFlagDisabled: Story = {
+  globals: { satFlag: 'disabled' },
+  args: { initialRoute: '/iam/service-accounts/delete/sat-001' },
+  parameters: {
+    msw: {
+      handlers: createStatefulHandlers([mockServiceAccessToken]),
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await waitFor(() =>
+      expect(canvas.getByText('No service accounts yet')).toBeInTheDocument()
+    );
+    expect(within(document.body).queryByRole('dialog')).not.toBeInTheDocument();
+    expect(canvas.queryByText('build-token')).not.toBeInTheDocument();
+  },
+};
+
+export const ServiceAccessTokenDeleteWithoutPermission: Story = {
+  globals: { satFlag: 'enabled' },
+  parameters: {
+    orgAdmin: false,
+    permissions: [],
+    msw: {
+      handlers: createStatefulHandlers([mockServiceAccessToken]),
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await waitFor(() =>
+      expect(canvas.getByText('build-token')).toBeInTheDocument()
+    );
+    const row = canvas.getByText('build-token').closest('tr') as HTMLElement;
+    const buttons = row.querySelectorAll('button');
+    await userEvent.click(buttons[buttons.length - 1]);
+    const deleteAction = await within(document.body).findByText(
+      'Delete service access token'
+    );
+    expect(deleteAction.closest('button')).toBeDisabled();
   },
 };
 
@@ -984,6 +1291,7 @@ const mixedTypeMockAccounts: MockServiceAccount[] = [
     id: 'sat-001',
     clientId: 'token-user-001',
     type: 'service_access_token',
+    serviceAccessTokenId: '|service-account-token-user-001',
     createdAt: 1709251200,
     createdBy: 'bob.wilson',
     name: 'deploy-token',
@@ -994,6 +1302,7 @@ const mixedTypeMockAccounts: MockServiceAccount[] = [
     id: 'sat-002',
     clientId: 'token-user-002',
     type: 'service_access_token',
+    serviceAccessTokenId: '|service-account-token-user-002',
     createdAt: 1711929600,
     createdBy: 'alice.johnson',
     name: 'monitoring-token',
@@ -1012,9 +1321,14 @@ const mixedTypeMockAccounts: MockServiceAccount[] = [
 ];
 
 /**
- * Filter by "Service account" type — only service accounts are shown.
+ * Type filter hidden — ENABLE_TYPE_FILTER is false (CIAM-12952 not shipped).
+ * With the SAT flag on, service access tokens are shown in the list but the
+ * type filter dropdown is not rendered and the `?type=` URL param is ignored.
+ *
+ * Re-enable the individual type-filter interaction stories once CIAM-12952
+ * ships and ENABLE_TYPE_FILTER is set back to `true`.
  */
-export const FilterByServiceAccountType: Story = {
+export const TypeFilterHidden: Story = {
   globals: { satFlag: 'enabled' },
   args: {
     initialRoute: '/iam/service-accounts?type=service_account',
@@ -1025,136 +1339,20 @@ export const FilterByServiceAccountType: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
+    // All items load (type param ignored — no server-side type filtering)
     await waitFor(
       () => expect(canvas.getByText('my-api-service')).toBeInTheDocument(),
       { timeout: 30000, interval: 1000 }
     );
 
-    // Service accounts visible
-    expect(canvas.getByText('my-api-service')).toBeInTheDocument();
+    // Both service accounts and tokens are visible
     expect(canvas.getByText('data-pipeline')).toBeInTheDocument();
     expect(canvas.getByText('backup-service')).toBeInTheDocument();
-
-    // Service access tokens NOT visible
-    expect(canvas.queryByText('deploy-token')).not.toBeInTheDocument();
-    expect(canvas.queryByText('monitoring-token')).not.toBeInTheDocument();
-  },
-};
-
-/**
- * Filter by "Service Access Token" type — only tokens are shown.
- */
-export const FilterByServiceAccessTokenType: Story = {
-  globals: { satFlag: 'enabled' },
-  args: {
-    initialRoute: '/iam/service-accounts?type=service_access_token',
-  },
-  parameters: {
-    msw: { handlers: createStatefulHandlers(mixedTypeMockAccounts) },
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-
-    await waitFor(
-      () => expect(canvas.getByText('deploy-token')).toBeInTheDocument(),
-      { timeout: 30000, interval: 1000 }
-    );
-
-    // Service access tokens visible
     expect(canvas.getByText('deploy-token')).toBeInTheDocument();
     expect(canvas.getByText('monitoring-token')).toBeInTheDocument();
 
-    // Service accounts NOT visible
-    expect(canvas.queryByText('my-api-service')).not.toBeInTheDocument();
-    expect(canvas.queryByText('data-pipeline')).not.toBeInTheDocument();
-  },
-};
-
-/**
- * Clear all filters — type filter chip removed, all results shown.
- */
-export const TypeFilterClearAll: Story = {
-  globals: { satFlag: 'enabled' },
-  args: {
-    initialRoute: '/iam/service-accounts?type=service_account',
-  },
-  parameters: {
-    msw: { handlers: createStatefulHandlers(mixedTypeMockAccounts) },
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-
-    await waitFor(
-      () => expect(canvas.getByText('my-api-service')).toBeInTheDocument(),
-      { timeout: 30000, interval: 1000 }
-    );
-
-    // Only service accounts visible initially
-    expect(canvas.queryByText('deploy-token')).not.toBeInTheDocument();
-
-    // Click "Clear filters" (toolbar button rendered by DataViewToolbar)
-    await userEvent.click(
-      canvas.getAllByRole('button', { name: 'Clear filters' })[0]
-    );
-
-    // All accounts now visible
-    await waitFor(() =>
-      expect(canvas.getByText('deploy-token')).toBeInTheDocument()
-    );
-    expect(canvas.getByText('my-api-service')).toBeInTheDocument();
-  },
-};
-
-/**
- * Combined filters — type + name filters applied together.
- */
-export const TypeFilterCombinedWithName: Story = {
-  globals: { satFlag: 'enabled' },
-  args: {
-    initialRoute: '/iam/service-accounts?type=service_account&name=backup',
-  },
-  parameters: {
-    msw: { handlers: createStatefulHandlers(mixedTypeMockAccounts) },
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-
-    await waitFor(
-      () => expect(canvas.getByText('backup-service')).toBeInTheDocument(),
-      { timeout: 30000, interval: 1000 }
-    );
-
-    // Only backup-service matches type=service_account AND name=backup
-    expect(canvas.queryByText('my-api-service')).not.toBeInTheDocument();
-    expect(canvas.queryByText('deploy-token')).not.toBeInTheDocument();
-  },
-};
-
-/**
- * Empty results — type filter returns no matches.
- */
-export const TypeFilterEmptyResults: Story = {
-  globals: { satFlag: 'enabled' },
-  args: {
-    initialRoute: '/iam/service-accounts?type=service_access_token',
-  },
-  parameters: {
-    msw: {
-      handlers: createStatefulHandlers(
-        // Only service accounts, no tokens
-        mixedTypeMockAccounts.filter((sa) => sa.saType === 'service_account')
-      ),
-    },
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-
-    await waitFor(() =>
-      expect(canvas.getByText('No results found')).toBeInTheDocument()
-    );
-    expect(
-      canvas.getByText(/No results match the filter criteria/)
-    ).toBeInTheDocument();
+    // Type filter dropdown is NOT rendered
+    expect(canvas.queryByText('Filter by type')).not.toBeInTheDocument();
   },
 };
 

@@ -14,7 +14,7 @@ import React, { VoidFunctionComponent } from 'react';
 import { FormattedMessage, defineMessages, useIntl } from 'react-intl';
 import { AppLink } from '../../shared/AppLink';
 import { appendTo } from '../../shared/utils';
-import { useNavigate } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 
 const messages = defineMessages({
   title: {
@@ -66,6 +66,7 @@ export type ResetModalProps = {
   name: string | undefined;
   isResetting: boolean;
   onConfirm: () => void;
+  onClose: () => void;
   isSat?: boolean;
   satError?: 'request' | 'unexpected' | 'missingUsername';
 };
@@ -74,10 +75,11 @@ export const ResetModal: VoidFunctionComponent<ResetModalProps> = ({
   name,
   isResetting,
   onConfirm,
+  onClose,
   isSat = false,
   satError,
 }) => {
-  const navigate = useNavigate();
+  const { search } = useLocation();
   const intl = useIntl();
   const title = intl.formatMessage(isSat ? messages.satTitle : messages.title);
   return (
@@ -87,7 +89,7 @@ export const ResetModal: VoidFunctionComponent<ResetModalProps> = ({
       isOpen={true}
       ouiaId={'modal-reset-service-account'}
       appendTo={appendTo}
-      onClose={isSat && isResetting ? undefined : () => navigate('')}
+      onClose={isSat && isResetting ? undefined : onClose}
     >
       <ModalHeader title={title} />
       <ModalBody>
@@ -135,8 +137,11 @@ export const ResetModal: VoidFunctionComponent<ResetModalProps> = ({
         <Button
           key="cancel"
           variant="link"
-          component={(props) => <AppLink {...props} to={''} />}
+          component={(props) => (
+            <AppLink {...props} to={{ pathname: '', search }} />
+          )}
           isDisabled={isSat && isResetting}
+          isAriaDisabled={isSat && isResetting}
           ouiaId="resetmodal-cancel-button"
         >
           {intl.formatMessage(messages.cancelButton)}

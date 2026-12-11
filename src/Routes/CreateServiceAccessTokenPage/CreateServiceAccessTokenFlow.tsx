@@ -3,12 +3,15 @@ import {
   Button,
   Form,
   FormGroup,
+  Icon,
   Modal,
   ModalBody,
   ModalFooter,
   ModalHeader,
+  Popover,
   TextInput,
 } from '@patternfly/react-core';
+import { HelpIcon } from '@patternfly/react-icons';
 import React, { FunctionComponent, useState } from 'react';
 import { defineMessages, useIntl } from 'react-intl';
 import { ServiceAccessTokenUnavailableError } from '../../shared/createServiceAccessToken';
@@ -22,7 +25,16 @@ const messages = defineMessages({
   },
   name: {
     id: 'serviceAccounts.token.create.name',
-    defaultMessage: 'Name',
+    defaultMessage: 'Service access token name',
+  },
+  namePopoverBody: {
+    id: 'serviceAccounts.token.create.namePopoverBody',
+    defaultMessage:
+      'Please provide a simple and short name for the service access token you are creating',
+  },
+  nameAriaLabel: {
+    id: 'serviceAccounts.token.create.nameAriaLabel',
+    defaultMessage: 'Help for the service access token name field',
   },
   description: {
     id: 'serviceAccounts.token.create.description',
@@ -128,9 +140,9 @@ export const CreateServiceAccessTokenFlow: FunctionComponent<
       onClose={isCreating ? undefined : close}
       ouiaId="modal-create-service-access-token"
     >
-      <Form onSubmit={submit}>
-        <ModalHeader title={intl.formatMessage(messages.title)} />
-        <ModalBody>
+      <ModalHeader title={intl.formatMessage(messages.title)} />
+      <ModalBody>
+        <Form id="sat-create-form" onSubmit={submit}>
           {error && (
             <Alert
               variant="danger"
@@ -147,6 +159,25 @@ export const CreateServiceAccessTokenFlow: FunctionComponent<
             isRequired
             label={intl.formatMessage(messages.name)}
             fieldId="sat-name"
+            labelHelp={
+              <Popover
+                headerContent={intl.formatMessage(messages.name)}
+                bodyContent={intl.formatMessage(messages.namePopoverBody)}
+              >
+                <Button
+                  aria-label={intl.formatMessage(messages.nameAriaLabel)}
+                  aria-describedby="sat-name"
+                  className="pf-v6-c-form__group-label-help"
+                  type="button"
+                  onClick={(event) => event.preventDefault()}
+                  variant="plain"
+                >
+                  <Icon>
+                    <HelpIcon />
+                  </Icon>
+                </Button>
+              </Popover>
+            }
           >
             <TextInput
               id="sat-name"
@@ -170,21 +201,22 @@ export const CreateServiceAccessTokenFlow: FunctionComponent<
               maxLength={255}
             />
           </FormGroup>
-        </ModalBody>
-        <ModalFooter>
-          <Button
-            variant="primary"
-            type="submit"
-            isLoading={isCreating}
-            isDisabled={!name.trim() || !description.trim() || isCreating}
-          >
-            {intl.formatMessage(messages.create)}
-          </Button>
-          <Button variant="link" onClick={close} isDisabled={isCreating}>
-            {intl.formatMessage(messages.cancel)}
-          </Button>
-        </ModalFooter>
-      </Form>
+        </Form>
+      </ModalBody>
+      <ModalFooter>
+        <Button
+          variant="primary"
+          type="submit"
+          form="sat-create-form"
+          isLoading={isCreating}
+          isDisabled={!name.trim() || !description.trim() || isCreating}
+        >
+          {intl.formatMessage(messages.create)}
+        </Button>
+        <Button variant="link" onClick={close} isDisabled={isCreating}>
+          {intl.formatMessage(messages.cancel)}
+        </Button>
+      </ModalFooter>
     </Modal>
   );
 };
