@@ -85,3 +85,5 @@ This CLI currently requires Node.js 22.14 or newer. If the workflow pin changes,
 ### Openapi spec
 
 we are pulling data from back office and openapi spec for it can be found at https://sso.redhat.com/auth/realms/redhat-external/apis/openapi.yaml
+
+<!-- Temporary test PR: verify test automation with Vault secret version 3. Do not merge. -->
