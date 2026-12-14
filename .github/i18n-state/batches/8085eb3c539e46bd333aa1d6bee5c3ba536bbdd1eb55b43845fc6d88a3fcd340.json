@@ -275,10 +275,18 @@
       ]
     },
     "ko": {
-      "phase": "exporting",
+      "phase": "pr-created",
       "toolingCommitShas": [
         "e32d5a6dad5e9f65eedb831da8479a4d2ea3a4a8"
-      ]
+      ],
+      "validationErrors": [],
+      "validationWarnings": [],
+      "pullRequestBodyDigest": "8175a16a30f1f83eae7114370861256ca16320124efd2ae6b217d991c3b32acc",
+      "pullRequestUrl": "https://github.com/RedHatInsights/service-accounts/pull/240",
+      "pullRequestBranch": "i18n/phrase-8085eb3c539e46bd-ko",
+      "pullRequestBatchKey": "8085eb3c539e46bd333aa1d6bee5c3ba536bbdd1eb55b43845fc6d88a3fcd340",
+      "pullRequestAssigneesPending": true,
+      "toolingCommitSha": "e32d5a6dad5e9f65eedb831da8479a4d2ea3a4a8"
     },
     "zh_cn": {
       "phase": "pr-created",
