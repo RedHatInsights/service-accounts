@@ -61,13 +61,18 @@ test.describe('Feature Name', () => {
 
 These are automatically provided by the Konflux E2E pipeline:
 
-- `PLAYWRIGHT_BASE_URL` - Base URL for the test environment
-- `HCC_ENV_URL` - HCC environment URL (used for baseURL in Konflux)
+- `PLAYWRIGHT_BASE_URL` - **the URL under test.** Set from the `e2e-base-url`
+  pipeline param to the dev proxy, `https://stage.foo.redhat.com:1337/`. This is
+  the only variable `playwright.config.ts` reads for `baseURL`.
 - `E2E_USER` - Test user credentials
 - `E2E_PASSWORD` - Test user password
-- `E2E_BASE_URL` - Alternative base URL
-- `E2E_HCC_ENV_URL` - HCC environment URL
-- `E2E_STAGE_ACTUAL_HOSTNAME` - Stage hostname
+
+> **Do not use `HCC_ENV_URL` (or `E2E_HCC_ENV_URL`) as `baseURL`.** It is the
+> *upstream* console that the dev proxy forwards to. Pointing Playwright at it
+> bypasses the proxy, so the suite exercises deployed stage rather than the
+> image built by the pipeline — and because that upstream sits behind Akamai
+> "Preprod Lockdown", unauthenticated requests get a 403 interstitial with no
+> SSO form on it.
 
 ### Best Practices
 

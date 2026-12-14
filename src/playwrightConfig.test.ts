@@ -27,14 +27,21 @@ describe('Playwright base URL', () => {
     );
   });
 
+  // These name the *upstream* console that the dev proxy forwards to, not a
+  // target to test against. They are injected by the Konflux pipeline and are
+  // never set on a developer machine, so treating them as fallbacks means they
+  // can only take effect in CI - the one place where they are wrong. Resolving
+  // to one of them points the browser at stage running the already-deployed
+  // bundle, so the suite silently stops exercising the image the pipeline just
+  // built. Fall through to the local default instead, which fails loudly.
   it.each([
     ['HCC_ENV_URL', 'https://console.stage.redhat.com'],
     ['E2E_HCC_ENV_URL', 'https://example.test'],
     ['E2E_BASE_URL', 'https://example.test:1337'],
-  ])('retains %s as a fallback', async (name, url) => {
+  ])('ignores %s and does not use it as a fallback', async (name, url) => {
     process.env[name] = url;
     expect((await import('../playwright.config')).default.use?.baseURL).toBe(
-      url
+      'http://localhost:1337'
     );
   });
 

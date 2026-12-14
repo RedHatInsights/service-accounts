@@ -4,8 +4,9 @@ import { defineConfig, devices } from '@playwright/test';
  * Playwright configuration for service-accounts E2E tests
  *
  * Environment variables:
- * - HCC_ENV_URL: HCC environment URL (used in CI/Konflux)
- * - E2E_BASE_URL: Alternative base URL
+ * - PLAYWRIGHT_BASE_URL: URL under test. In Konflux this is the dev proxy
+ *   (https://stage.foo.redhat.com:1337/), set from the `e2e-base-url` pipeline
+ *   param. Deliberately the only source for baseURL — see below.
  * - E2E_USER: Test user credentials
  * - E2E_PASSWORD: Test user password
  */
@@ -26,15 +27,14 @@ export default defineConfig({
 
   // Shared settings for all projects
   use: {
-    // Base URL for navigation
-    // Explicit Playwright proxy URL takes precedence over the upstream HCC URL.
-    // Locally: uses localhost
-    baseURL:
-      process.env.PLAYWRIGHT_BASE_URL ||
-      process.env.HCC_ENV_URL ||
-      process.env.E2E_HCC_ENV_URL ||
-      process.env.E2E_BASE_URL ||
-      'http://localhost:1337',
+    // Base URL for navigation. In CI/Konflux: PLAYWRIGHT_BASE_URL, set by the
+    // pipeline's e2e-base-url param. Locally: the `npm start` dev server below.
+    //
+    // HCC_ENV_URL / E2E_HCC_ENV_URL are intentionally NOT fallbacks. They name
+    // the *upstream* console the dev proxy forwards to, so using one as the
+    // target bypasses the proxy and tests deployed stage instead of the image
+    // this pipeline built — silently, and only when e2e-base-url goes missing.
+    baseURL: process.env.PLAYWRIGHT_BASE_URL || 'http://localhost:1337',
 
     // Collect trace on first retry of failed test
     trace: 'on-first-retry',

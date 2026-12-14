@@ -36,11 +36,15 @@
 - CI-specific settings
 
 **Environment Variables Used:**
-- `HCC_ENV_URL` - HCC environment URL (used in CI/Konflux)
-- `E2E_BASE_URL` - Alternative base URL
-- `PLAYWRIGHT_BASE_URL` - Base URL for tests (default: http://localhost:1337)
+- `PLAYWRIGHT_BASE_URL` - the URL under test (default: http://localhost:1337).
+  In Konflux the `e2e-base-url` pipeline param sets this to the dev proxy,
+  `https://stage.foo.redhat.com:1337/`.
 - `E2E_USER` - Test user credentials
 - `E2E_PASSWORD` - Test user password
+
+`HCC_ENV_URL` / `E2E_HCC_ENV_URL` are deliberately **not** used for `baseURL`.
+They name the upstream console the dev proxy forwards to; targeting them
+bypasses the proxy and the suite stops testing the built image.
 
 ### 4. playwright/hello-world.spec.ts
 
