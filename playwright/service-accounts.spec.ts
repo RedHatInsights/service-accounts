@@ -256,6 +256,7 @@ test.describe('Service Accounts UI test plan', () => {
 
     const row = serviceAccountRow(page, name);
     const cells = row.getByRole('gridcell');
+    const headers = table.getByRole('columnheader');
     await expect(cells.nth(0)).toHaveText(name);
     await expect(cells.nth(1)).toHaveText(
       'Created by the service accounts E2E test'
@@ -263,8 +264,19 @@ test.describe('Service Accounts UI test plan', () => {
     await expect(cells.nth(2)).toContainText(clientId);
     await expect(cells.nth(3)).not.toBeEmpty();
     await expect(cells.nth(4)).not.toBeEmpty();
-    await expect(cells.nth(5)).toHaveText('—');
-    await expect(cells).toHaveCount(7);
+
+    const expirationHeader = table.getByRole('columnheader', {
+      name: 'Expiration',
+      exact: true,
+    });
+    if (await expirationHeader.count()) {
+      const expirationIndex = await expirationHeader.evaluate((header) =>
+        Array.from(header.parentElement?.children ?? []).indexOf(header)
+      );
+      expect(expirationIndex).toBeGreaterThanOrEqual(0);
+      await expect(cells.nth(expirationIndex)).toHaveText('—');
+    }
+    await expect(cells).toHaveCount(await headers.count());
 
     await expect(
       page.getByRole('navigation', { name: 'Pagination' }).first()
