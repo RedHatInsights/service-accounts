@@ -18,6 +18,9 @@ yarn-error.log*
 
 .DS_Store
 coverage
+playwright/.auth/
+playwright-report/
+test-results/
 
 # cache folder
 .cache
