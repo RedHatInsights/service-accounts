@@ -160,6 +160,7 @@ Row-level actions (reset/delete) require: org admin, RBAC admin (`rbac:*:*`), or
 9. **URL-driven state** — pagination, sorting, and filtering state stored in URL search params (not React state). See `urlParams.ts`.
 10. **Modal portal** — modals use `appendTo={() => document.getElementById('chrome-app-render-root')}` to render inside the Chrome shell.
 11. **Conventional commits** — `type(scope): description` format for commit messages.
+12. **Shared Playwright authentication** — use the thin global setup in `playwright/setup/global-setup.ts` with `@redhat-cloud-services/playwright-test-auth` and `storageState`. Keep all SSO credential entry in the shared package. Do not write or locally modify login selectors, password entry, cookie consent, or session persistence. Report auth problems against the shared utility and fix them there.
 
 ## Common Pitfalls
 

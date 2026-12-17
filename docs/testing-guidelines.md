@@ -107,13 +107,17 @@ npm run test-storybook:ci      # CI mode (excludes test-skip tags)
 
 ### Authentication
 
-Tests require `E2E_USER` and `E2E_PASSWORD` environment variables. The `ensureLoggedIn()` helper in `playwright/test-utils.ts` handles the Red Hat SSO login flow. Tests skip if credentials are not set.
+All SSO credential entry is handled by the shared `@redhat-cloud-services/playwright-test-auth` package. When `E2E_USER` and `E2E_PASSWORD` are set, `playwright/setup/global-setup.ts` follows the insights-chrome pattern: it checks for an existing user menu, login form, or proxy Lockdown page; calls the shared `login()` only when needed; records sanitized redirect/bootstrap diagnostics; and saves the authenticated session to `playwright/.auth/user.json`. Playwright restores that state for each test. Tests skip when credentials are not set.
+
+Do not implement or copy login flows in this repo. Do not change the SSO selectors, password entry, cookie consent handling, or session persistence in a service-specific helper. For authentication failures, diagnose and fix the shared utility in `frontend-test-utils`, then release and consume its updated package. This keeps authentication behavior consistent across HCC repos.
+
+The local `playwright/test-utils.ts` only re-exports the shared cookie prompt helper and defines the service-accounts route. It must not contain authentication logic.
 
 ### Running
 
 ```bash
-npm run test:playwright                        # Run locally (starts dev server)
-E2E_USER=x E2E_PASSWORD=y npm run test:playwright  # With credentials
+# Set E2E_USER and E2E_PASSWORD using a local secret manager, then run:
+npm run test:playwright
 ```
 
 ## Writing New Tests
@@ -137,6 +141,6 @@ E2E_USER=x E2E_PASSWORD=y npm run test:playwright  # With credentials
 ### E2E tests
 
 1. Add test files to `playwright/`
-2. Use `ensureLoggedIn(page)` before navigation
+2. Let the shared global setup authenticate; do not call a local login helper
 3. Prefer OUIA selectors (`[data-ouia-component-id="..."]`) over text selectors
 4. Set appropriate timeouts for stage environment

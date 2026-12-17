@@ -39,7 +39,9 @@ npx playwright test --debug
 playwright/
 ├── README.md                 # This file
 ├── hello-world.spec.ts       # Basic skeleton tests
-└── [future tests here]
+├── service-accounts.spec.ts  # Service Accounts UI test plan
+├── setup/global-setup.ts     # Thin wrapper around shared SSO authentication
+└── test-utils.ts             # App path and shared cookie helper export
 ```
 
 ## Writing Tests
@@ -76,7 +78,25 @@ These are automatically provided by the Konflux E2E pipeline:
 3. **Avoid hard-coded waits**: Use `waitForLoadState`, `waitForSelector`, etc.
 4. **Keep tests independent**: Each test should be able to run standalone
 5. **Use page object models**: For complex pages, create helper classes
-6. **Handle authentication**: Create reusable login helpers
+6. **Use shared authentication**: Let `@redhat-cloud-services/playwright-test-auth` global setup handle SSO login and session reuse. Never add or modify repo-specific login, password-entry, cookie-auth, or storage-state code.
+
+### Shared Authentication (Required)
+
+The shared `@redhat-cloud-services/playwright-test-auth` package owns Red Hat SSO credential entry. When `E2E_USER` and `E2E_PASSWORD` are available, `playwright/setup/global-setup.ts` follows insights-chrome's pattern: it waits for the user menu, login form, or proxy error state, calls the shared `login()` helper if needed, and saves the authenticated browser state. Playwright reuses `playwright/.auth/user.json` for each test; that file is git-ignored.
+
+Tests may call the shared `disableCookiePrompt()` utility before navigation. Do not create another `login()` or `ensureLoggedIn()` helper, change password field selectors or typing, or implement local authentication workarounds. Send authentication issues to the shared `frontend-test-utils` package so one fix serves every repo.
+
+Set `E2E_USER` and `E2E_PASSWORD` using your preferred local secret manager before running authenticated tests.
+
+```bash
+npm run test:playwright
+```
+
+To run and observe a single test, add the test file, grep, and `--headed` flags:
+
+```bash
+npm run test:playwright -- playwright/service-accounts.spec.ts --grep "TC-02" --headed
+```
 
 ## CI/CD Integration
 

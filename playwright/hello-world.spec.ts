@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { SERVICE_ACCOUNTS_URL, ensureLoggedIn } from './test-utils';
+import { SERVICE_ACCOUNTS_URL, disableCookiePrompt } from './test-utils';
 
 /**
  * E2E tests for Service Accounts.
@@ -16,7 +16,7 @@ test.describe('Service Accounts - Authenticated E2E', () => {
         'E2E_USER and E2E_PASSWORD required for authenticated tests'
       );
     }
-    await ensureLoggedIn(page);
+    await disableCookiePrompt(page);
   });
 
   test('should load the service accounts page successfully', async ({
