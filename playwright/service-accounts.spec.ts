@@ -20,10 +20,21 @@ function serviceAccountRow(page: Page, name: string): Locator {
   });
 }
 
+async function waitForServiceAccountsList(page: Page): Promise<void> {
+  const firstRow = page
+    .locator('[data-ouia-component-id^="service-accounts-table-tr-"]')
+    .first();
+  const emptyState = page.getByRole('heading', {
+    name: /^No service accounts(?: or service access tokens)? yet$/,
+  });
+  await expect(firstRow.or(emptyState)).toBeVisible({ timeout: 30_000 });
+}
+
 async function findServiceAccountRow(
   page: Page,
   name: string
 ): Promise<Locator | undefined> {
+  await waitForServiceAccountsList(page);
   const row = serviceAccountRow(page, name);
   if (await row.isVisible()) return row;
 
@@ -34,7 +45,14 @@ async function findServiceAccountRow(
   if (!(await nextPage.count())) return undefined;
 
   while (await nextPage.isEnabled()) {
+    const range = page
+      .getByRole('button', { name: /\d+ - \d+ of (?:\d+|many)/i })
+      .filter({ visible: true })
+      .first();
+    const previousRange = await range.innerText();
     await nextPage.click();
+    await expect(range).not.toHaveText(previousRange);
+    await waitForServiceAccountsList(page);
     if (await row.isVisible()) return row;
   }
 
@@ -61,6 +79,7 @@ async function openServiceAccountsPage(page: Page): Promise<void> {
       .or(page.getByRole('link', { name: 'Create service account' }))
       .first()
   ).toBeVisible({ timeout: 30_000 });
+  await waitForServiceAccountsList(page);
 }
 
 async function openCreateDialog(page: Page): Promise<Locator> {
