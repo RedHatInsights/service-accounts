@@ -364,12 +364,15 @@ test.describe('Service Accounts UI test plan', () => {
     page,
   }) => {
     await openServiceAccountsPage(page);
-    if (!(await page.getByRole('button', { name: /Show Filters/i }).isVisible())) {
-      test.skip(true, 'Service account filtering is disabled by feature flag');
-    }
     const name = uniqueServiceAccountName();
     createdAccountName = name;
     const { clientId } = await createServiceAccount(page, name);
+
+    if (!(await page.getByRole('button', { name: /Show Filters/i }).isVisible())) {
+      await removeServiceAccount(page, name);
+      createdAccountName = undefined;
+      test.skip(true, 'Service account filtering is disabled by feature flag');
+    }
 
     const nameFilter = page.getByPlaceholder('Filter by name');
     if (!(await nameFilter.isVisible())) {
