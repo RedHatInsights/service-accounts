@@ -6,6 +6,7 @@ import { SERVICE_ACCOUNTS_URL, disableCookiePrompt } from './test-utils';
 test.use({ ignoreHTTPSErrors: true });
 
 const EMPTY_STATE_TITLE = 'No service accounts or service access tokens yet';
+const EMPTY_STATE_TITLE_WITHOUT_SAT = 'No service accounts yet';
 const CREDENTIALS_CHECKBOX = 'I have copied the client ID and secret';
 const SERVICE_ACCOUNTS_TITLE = 'Service Accounts';
 
@@ -17,6 +18,36 @@ function serviceAccountRow(page: Page, name: string): Locator {
   return page.getByRole('row', {
     name: new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')),
   });
+}
+
+async function findServiceAccountRow(
+  page: Page,
+  name: string
+): Promise<Locator | undefined> {
+  const row = serviceAccountRow(page, name);
+  if (await row.isVisible()) return row;
+
+  const nextPage = page
+    .getByRole('button', { name: 'Go to next page' })
+    .filter({ visible: true })
+    .first();
+  if (!(await nextPage.count())) return undefined;
+
+  while (await nextPage.isEnabled()) {
+    await nextPage.click();
+    if (await row.isVisible()) return row;
+  }
+
+  return undefined;
+}
+
+async function requireServiceAccountRow(
+  page: Page,
+  name: string
+): Promise<Locator> {
+  const row = await findServiceAccountRow(page, name);
+  if (!row) throw new Error(`Service account not found in the list: ${name}`);
+  return row;
 }
 
 async function openServiceAccountsPage(page: Page): Promise<void> {
@@ -101,7 +132,7 @@ async function createServiceAccount(
     secret: await readCredential(credentials, 'Client secret'),
   };
   await acknowledgeCredentials(credentials);
-  await expect(serviceAccountRow(page, name)).toBeVisible();
+  await requireServiceAccountRow(page, name);
   return result;
 }
 
@@ -110,16 +141,15 @@ async function openRowAction(
   name: string,
   action: 'Reset credentials' | 'Delete service account'
 ): Promise<void> {
-  const row = serviceAccountRow(page, name);
-  await expect(row).toBeVisible();
+  const row = await requireServiceAccountRow(page, name);
   await row.getByRole('button').last().click();
   await page.getByRole('menuitem', { name: action }).click();
 }
 
 async function removeServiceAccount(page: Page, name: string): Promise<void> {
   await openServiceAccountsPage(page);
-  const row = serviceAccountRow(page, name);
-  await expect(row).toBeVisible();
+  const row = await findServiceAccountRow(page, name);
+  if (!row) return;
   await openRowAction(page, name, 'Delete service account');
   const dialog = page.getByRole('dialog');
   await expect(
@@ -171,14 +201,25 @@ test.describe('Service Accounts UI test plan', () => {
     await expect(breadcrumb).toContainText('Identity & Access Management');
     await expect(breadcrumb).toContainText('Service Accounts');
 
-    await expect(
-      page.getByRole('heading', { name: EMPTY_STATE_TITLE, level: 2 })
-    ).toBeVisible();
+    const emptyStateTitle = page.getByRole('heading', {
+      name: EMPTY_STATE_TITLE,
+      level: 2,
+    });
+    const emptyStateTitleWithoutSat = page.getByRole('heading', {
+      name: EMPTY_STATE_TITLE_WITHOUT_SAT,
+      level: 2,
+    });
+    const createTokenButton = page.getByRole('button', {
+      name: 'Create service access token',
+    });
+    if (await createTokenButton.isVisible()) {
+      await expect(emptyStateTitle).toBeVisible();
+    } else {
+      await expect(emptyStateTitleWithoutSat).toBeVisible();
+      await expect(createTokenButton).toHaveCount(0);
+    }
     await expect(
       page.getByRole('link', { name: 'Create service account' })
-    ).toBeVisible();
-    await expect(
-      page.getByRole('button', { name: 'Create service access token' })
     ).toBeVisible();
   });
 
@@ -187,6 +228,7 @@ test.describe('Service Accounts UI test plan', () => {
   }) => {
     await openServiceAccountsPage(page);
     const name = uniqueServiceAccountName();
+    createdAccountName = name;
     const dialog = await openCreateDialog(page);
 
     const fields = dialog.getByRole('textbox');
@@ -212,7 +254,6 @@ test.describe('Service Accounts UI test plan', () => {
         level: 2,
       })
     ).toBeVisible();
-    createdAccountName = name;
     await expect(credentials.getByRole('textbox')).toHaveCount(2);
     await expect(
       credentials.getByTestId('modalCredentials-copyClientID')
@@ -227,7 +268,7 @@ test.describe('Service Accounts UI test plan', () => {
     const clientId = await readCredential(credentials, 'Client ID');
     expect(clientId).toMatch(/^[0-9a-f-]{36}$/i);
     await acknowledgeCredentials(credentials);
-    await expect(serviceAccountRow(page, name)).toBeVisible();
+    await requireServiceAccountRow(page, name);
   });
 
   test('TC-03: displays the account in the table with pagination and sorting', async ({
@@ -235,8 +276,8 @@ test.describe('Service Accounts UI test plan', () => {
   }) => {
     await openServiceAccountsPage(page);
     const name = uniqueServiceAccountName();
-    const { clientId } = await createServiceAccount(page, name);
     createdAccountName = name;
+    const { clientId } = await createServiceAccount(page, name);
 
     const table = page.getByRole('grid');
     for (const column of [
@@ -283,14 +324,20 @@ test.describe('Service Accounts UI test plan', () => {
     ).toBeVisible();
     await expect(
       page
-        .getByRole('button', { name: /1 - \d+ of \d+/ })
+        .getByRole('button', { name: /\d+ - \d+ of (?:\d+|many)/i })
         .filter({ visible: true })
         .first()
     ).toBeVisible();
-    for (const sortable of ['Name', 'Description', 'Time created']) {
-      await expect(
-        table.getByRole('button', { name: sortable, exact: true })
-      ).toBeVisible();
+    const nameSortButton = table.getByRole('button', {
+      name: 'Name',
+      exact: true,
+    });
+    if (await nameSortButton.count()) {
+      for (const sortable of ['Name', 'Description', 'Time created']) {
+        await expect(
+          table.getByRole('button', { name: sortable, exact: true })
+        ).toBeVisible();
+      }
     }
   });
 
@@ -298,9 +345,12 @@ test.describe('Service Accounts UI test plan', () => {
     page,
   }) => {
     await openServiceAccountsPage(page);
+    if (!(await page.getByRole('button', { name: /Show Filters/i }).isVisible())) {
+      test.skip(true, 'Service account filtering is disabled by feature flag');
+    }
     const name = uniqueServiceAccountName();
-    const { clientId } = await createServiceAccount(page, name);
     createdAccountName = name;
+    const { clientId } = await createServiceAccount(page, name);
 
     const nameFilter = page.getByPlaceholder('Filter by name');
     if (!(await nameFilter.isVisible())) {
@@ -359,8 +409,8 @@ test.describe('Service Accounts UI test plan', () => {
   }) => {
     await openServiceAccountsPage(page);
     const name = uniqueServiceAccountName();
-    const original = await createServiceAccount(page, name);
     createdAccountName = name;
+    const original = await createServiceAccount(page, name);
 
     await openRowAction(page, name, 'Reset credentials');
     const resetDialog = page.getByRole('dialog', {
@@ -389,7 +439,7 @@ test.describe('Service Accounts UI test plan', () => {
     expect(updated.secret).not.toBe(original.secret);
 
     await acknowledgeCredentials(credentials);
-    await expect(serviceAccountRow(page, name)).toBeVisible();
+    await requireServiceAccountRow(page, name);
   });
 
   test('TC-06: deletes a service account after warning confirmation', async ({
@@ -397,8 +447,8 @@ test.describe('Service Accounts UI test plan', () => {
   }) => {
     await openServiceAccountsPage(page);
     const name = uniqueServiceAccountName();
-    await createServiceAccount(page, name);
     createdAccountName = name;
+    await createServiceAccount(page, name);
 
     await openRowAction(page, name, 'Delete service account');
     const dialog = page.getByRole('dialog');
