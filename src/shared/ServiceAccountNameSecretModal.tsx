@@ -92,6 +92,11 @@ const messages = defineMessages({
     id: 'serviceAccounts.token.credentials.acknowledge',
     defaultMessage: 'I have copied the username and token',
   },
+  satScopeReminder: {
+    id: 'serviceAccounts.token.credentials.scopeReminder',
+    defaultMessage:
+      'This token works only with content on packages.redhat.com.',
+  },
 });
 
 type Props =
@@ -179,6 +184,14 @@ export const ServiceAccountNameSecretModal: VoidFunctionComponent<Props> = ({
                       : messages.connectBody)}
                   />
                 </Content>
+                {isSat && (
+                  <Content
+                    component={ContentVariants.small}
+                    className="pf-u-mt-sm pf-u-font-weight-bold"
+                  >
+                    <FormattedMessage {...messages.satScopeReminder} />
+                  </Content>
+                )}
               </Content>
               <InputGroup className="pf-u-mt-lg">
                 <InputGroupText
