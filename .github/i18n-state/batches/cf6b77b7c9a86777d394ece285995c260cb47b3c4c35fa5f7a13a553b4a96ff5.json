@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "key": "cf6b77b7c9a86777d394ece285995c260cb47b3c4c35fa5f7a13a553b4a96ff5",
-  "phase": "creating",
+  "phase": "importing",
   "repository": "RedHatInsights/service-accounts",
   "baseRef": "main",
   "sourceCommit": "33221b66892d70855910b45872040cc1e2eb6c5d",
@@ -44,7 +44,104 @@
     }
   },
   "createdAt": "2026-12-21T05:26:28.527Z",
-  "jobs": [],
+  "jobs": [
+    {
+      "uid": "rK0MfjNBwJMA8qC9oQkpo3",
+      "status": "NEW",
+      "providers": [],
+      "targetLang": "zh_cn",
+      "workflowLevel": 1,
+      "workflowStep": {
+        "name": "Translation",
+        "id": "225677",
+        "uid": "Vm1j1nqsDSxM343cSZb17g",
+        "order": 10,
+        "lqaEnabled": true
+      },
+      "filename": "service-accounts.ui.en.json",
+      "fullFilename": "service-accounts.ui.en.json",
+      "dateDue": null,
+      "dateCreated": "2026-12-21T05:26:33+0000",
+      "updateSourceDate": null,
+      "imported": false,
+      "jobAssignedEmailTemplate": null,
+      "notificationIntervalInMinutes": 0,
+      "continuous": false,
+      "sourceFileUid": "WGbGQ2PItUWr25Czekew03"
+    },
+    {
+      "uid": "GGSvJ8y8VwWX29q3K3Axa1",
+      "status": "NEW",
+      "providers": [],
+      "targetLang": "fr",
+      "workflowLevel": 1,
+      "workflowStep": {
+        "name": "Translation",
+        "id": "225677",
+        "uid": "Vm1j1nqsDSxM343cSZb17g",
+        "order": 10,
+        "lqaEnabled": true
+      },
+      "filename": "service-accounts.ui.en.json",
+      "fullFilename": "service-accounts.ui.en.json",
+      "dateDue": null,
+      "dateCreated": "2026-12-21T05:26:33+0000",
+      "updateSourceDate": null,
+      "imported": false,
+      "jobAssignedEmailTemplate": null,
+      "notificationIntervalInMinutes": 0,
+      "continuous": false,
+      "sourceFileUid": "WGbGQ2PItUWr25Czekew03"
+    },
+    {
+      "uid": "RhAG02P8qWhO2Wo40FYU1t",
+      "status": "NEW",
+      "providers": [],
+      "targetLang": "ko",
+      "workflowLevel": 1,
+      "workflowStep": {
+        "name": "Translation",
+        "id": "225677",
+        "uid": "Vm1j1nqsDSxM343cSZb17g",
+        "order": 10,
+        "lqaEnabled": true
+      },
+      "filename": "service-accounts.ui.en.json",
+      "fullFilename": "service-accounts.ui.en.json",
+      "dateDue": null,
+      "dateCreated": "2026-12-21T05:26:33+0000",
+      "updateSourceDate": null,
+      "imported": false,
+      "jobAssignedEmailTemplate": null,
+      "notificationIntervalInMinutes": 0,
+      "continuous": false,
+      "sourceFileUid": "WGbGQ2PItUWr25Czekew03"
+    },
+    {
+      "uid": "7qzqIoDP1kNqlGTQ1H0Cjv",
+      "status": "NEW",
+      "providers": [],
+      "targetLang": "ja",
+      "workflowLevel": 1,
+      "workflowStep": {
+        "name": "Translation",
+        "id": "225677",
+        "uid": "Vm1j1nqsDSxM343cSZb17g",
+        "order": 10,
+        "lqaEnabled": true
+      },
+      "filename": "service-accounts.ui.en.json",
+      "fullFilename": "service-accounts.ui.en.json",
+      "dateDue": null,
+      "dateCreated": "2026-12-21T05:26:33+0000",
+      "updateSourceDate": null,
+      "imported": false,
+      "jobAssignedEmailTemplate": null,
+      "notificationIntervalInMinutes": 0,
+      "continuous": false,
+      "sourceFileUid": "WGbGQ2PItUWr25Czekew03"
+    }
+  ],
   "warningCount": 0,
   "locales": {
     "fr": {
@@ -59,5 +156,6 @@
     "zh_cn": {
       "phase": "pending"
     }
-  }
+  },
+  "importAsyncRequestId": "1961191226"
 }
