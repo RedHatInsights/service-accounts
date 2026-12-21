@@ -69,6 +69,21 @@ export const CreateAndCopyOnce: Story = {
     const page = within(document.body);
     const create = page.getByRole('button', { name: 'Create' });
     expect(create).toBeDisabled();
+
+    // Scope notice alert is visible and non-dismissible
+    expect(
+      page.getByText(
+        'Service access tokens work only with content on packages.redhat.com'
+      )
+    ).toBeInTheDocument();
+    expect(
+      page.getByText(/cannot be used with console\.redhat\.com APIs/)
+    ).toBeInTheDocument();
+    expect(
+      page.getByRole('link', { name: 'create a service account' })
+    ).toBeInTheDocument();
+    expect(page.getByRole('link', { name: 'Learn more' })).toBeInTheDocument();
+
     const expiration = page.getByLabelText(/Expiration/);
     expect(expiration).toHaveValue('');
     expect(page.getByRole('option', { name: '30 days' })).toBeInTheDocument();
@@ -111,6 +126,13 @@ export const CreateAndCopyOnce: Story = {
       page.getByDisplayValue('|service-account-client-demo')
     ).toBeInTheDocument();
     expect(page.getByDisplayValue('demo-token-shown-once')).toBeInTheDocument();
+
+    // Scope reminder shown in credentials view
+    expect(
+      page.getByText(
+        'This token works only with content on packages.redhat.com.'
+      )
+    ).toBeInTheDocument();
 
     const close = page.getByRole('button', { name: 'Close' });
     expect(close).toBeDisabled();

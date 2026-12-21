@@ -23,6 +23,10 @@ const messages = defineMessages({
     id: 'serviceAccounts.createNew.serviceAccessToken',
     defaultMessage: 'Service access token',
   },
+  serviceAccessTokenDescription: {
+    id: 'serviceAccounts.createNew.serviceAccessTokenDescription',
+    defaultMessage: 'For content on packages.redhat.com only.',
+  },
   createServiceAccount: {
     id: 'serviceAccounts.table.createButton',
     defaultMessage: 'Create service account',
@@ -71,7 +75,13 @@ export const CreateCredentialButton: FunctionComponent<{
         >
           {intl.formatMessage(messages.serviceAccount)}
         </DropdownItem>
-        <DropdownItem key="service-access-token" onClick={onCreateToken}>
+        <DropdownItem
+          key="service-access-token"
+          onClick={onCreateToken}
+          description={intl.formatMessage(
+            messages.serviceAccessTokenDescription
+          )}
+        >
           {intl.formatMessage(messages.serviceAccessToken)}
         </DropdownItem>
       </DropdownList>

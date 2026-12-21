@@ -15,10 +15,18 @@ import {
 } from '@patternfly/react-core';
 import { HelpIcon } from '@patternfly/react-icons';
 import React, { FunctionComponent, useState } from 'react';
-import { defineMessages, useIntl } from 'react-intl';
+import { FormattedMessage, defineMessages, useIntl } from 'react-intl';
 import { ServiceAccessTokenUnavailableError } from '../../shared/createServiceAccessToken';
 import { ServiceAccountNameSecretModal } from '../../shared/ServiceAccountNameSecretModal';
+import { AppLink } from '../../shared/AppLink';
 import { appendTo } from '../../shared/utils';
+
+/**
+ * URL to the service access token section of the Service Accounts docs.
+ * Update this when the HCCDOC ticket for RHCLOUD-54615 is published.
+ */
+const SAT_DOCS_URL =
+  'https://docs.redhat.com/en/documentation/red_hat_hybrid_cloud_console/1-latest/html-single/getting_started_with_the_hybrid_cloud_console/index#proc-creating-service-access-tokens_assembly-user-access-service-accounts-ocm';
 
 const messages = defineMessages({
   title: {
@@ -75,6 +83,24 @@ const messages = defineMessages({
     id: 'serviceAccounts.token.create.unexpectedResponse',
     defaultMessage:
       'The server did not confirm a service access token. Check the service account list before trying again.',
+  },
+  scopeAlertTitle: {
+    id: 'serviceAccounts.token.create.scopeAlertTitle',
+    defaultMessage:
+      'Service access tokens work only with content on packages.redhat.com',
+  },
+  scopeAlertBody: {
+    id: 'serviceAccounts.token.create.scopeAlertBody',
+    defaultMessage:
+      'A service access token cannot be used with console.redhat.com APIs. Those requests are rejected. For all other access, {createServiceAccountLink}.',
+  },
+  scopeAlertCreateServiceAccount: {
+    id: 'serviceAccounts.token.create.scopeAlertCreateServiceAccount',
+    defaultMessage: 'create a service account',
+  },
+  scopeAlertLearnMore: {
+    id: 'serviceAccounts.token.create.scopeAlertLearnMore',
+    defaultMessage: 'Learn more',
   },
 });
 
@@ -164,6 +190,30 @@ export const CreateServiceAccessTokenFlow: FunctionComponent<
       <ModalHeader title={intl.formatMessage(messages.title)} />
       <ModalBody>
         <Form id="sat-create-form" onSubmit={submit}>
+          <Alert
+            variant="info"
+            isInline
+            title={intl.formatMessage(messages.scopeAlertTitle)}
+            ouiaId="alert-sat-scope-notice"
+            actionLinks={
+              <a href={SAT_DOCS_URL} target="_blank" rel="noopener noreferrer">
+                {intl.formatMessage(messages.scopeAlertLearnMore)}
+              </a>
+            }
+          >
+            <FormattedMessage
+              {...messages.scopeAlertBody}
+              values={{
+                createServiceAccountLink: (
+                  <AppLink to="create" onClick={close}>
+                    {intl.formatMessage(
+                      messages.scopeAlertCreateServiceAccount
+                    )}
+                  </AppLink>
+                ),
+              }}
+            />
+          </Alert>
           {error && (
             <Alert
               variant="danger"

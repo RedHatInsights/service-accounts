@@ -38,6 +38,9 @@
   "serviceAccounts.createNew.serviceAccessToken": {
     "defaultMessage": "Service access token"
   },
+  "serviceAccounts.createNew.serviceAccessTokenDescription": {
+    "defaultMessage": "For content on packages.redhat.com only."
+  },
   "serviceAccounts.createNew.serviceAccount": {
     "defaultMessage": "Service account"
   },
@@ -239,6 +242,18 @@
   "serviceAccounts.token.create.namePopoverBody": {
     "defaultMessage": "Please provide a simple and short name for the service access token you are creating"
   },
+  "serviceAccounts.token.create.scopeAlertBody": {
+    "defaultMessage": "A service access token cannot be used with console.redhat.com APIs. Those requests are rejected. For all other access, {createServiceAccountLink}."
+  },
+  "serviceAccounts.token.create.scopeAlertCreateServiceAccount": {
+    "defaultMessage": "create a service account"
+  },
+  "serviceAccounts.token.create.scopeAlertLearnMore": {
+    "defaultMessage": "Learn more"
+  },
+  "serviceAccounts.token.create.scopeAlertTitle": {
+    "defaultMessage": "Service access tokens work only with content on packages.redhat.com"
+  },
   "serviceAccounts.token.create.selectExpiration": {
     "defaultMessage": "Select expiration"
   },
@@ -262,6 +277,9 @@
   },
   "serviceAccounts.token.credentials.oneTime": {
     "defaultMessage": "Copy the username and token now. The token will not be shown again after you close this window."
+  },
+  "serviceAccounts.token.credentials.scopeReminder": {
+    "defaultMessage": "This token works only with content on packages.redhat.com."
   },
   "serviceAccounts.token.credentials.token": {
     "defaultMessage": "Token"
