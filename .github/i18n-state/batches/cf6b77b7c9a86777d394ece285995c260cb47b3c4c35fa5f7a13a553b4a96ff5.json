@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "key": "cf6b77b7c9a86777d394ece285995c260cb47b3c4c35fa5f7a13a553b4a96ff5",
-  "phase": "importing",
+  "phase": "ready",
   "repository": "RedHatInsights/service-accounts",
   "baseRef": "main",
   "sourceCommit": "33221b66892d70855910b45872040cc1e2eb6c5d",
@@ -47,99 +47,187 @@
   "jobs": [
     {
       "uid": "rK0MfjNBwJMA8qC9oQkpo3",
+      "innerId": "87",
       "status": "NEW",
       "providers": [],
+      "sourceLang": "en_us",
       "targetLang": "zh_cn",
       "workflowLevel": 1,
       "workflowStep": {
         "name": "Translation",
         "id": "225677",
-        "uid": "Vm1j1nqsDSxM343cSZb17g",
         "order": 10,
-        "lqaEnabled": true
+        "workflowLevel": 1
       },
       "filename": "service-accounts.ui.en.json",
       "fullFilename": "service-accounts.ui.en.json",
       "dateDue": null,
-      "dateCreated": "2026-12-21T05:26:33+0000",
+      "wordsCount": 565,
+      "beginIndex": 0,
+      "endIndex": 98,
+      "isParentJobSplit": false,
       "updateSourceDate": null,
-      "imported": false,
-      "jobAssignedEmailTemplate": null,
-      "notificationIntervalInMinutes": 0,
+      "updateTargetDate": null,
+      "dateCreated": "2026-12-21T05:26:33+0000",
+      "jobReference": {
+        "uid": "1SerSK5irkPwv25VKYAt40",
+        "filename": "service-accounts.ui.en.json",
+        "fullFilename": "service-accounts.ui.en.json"
+      },
+      "project": {
+        "name": "hcc-ui",
+        "uid": "LFsYhKphLpXQ0WWa47VZ19"
+      },
+      "lastWorkflowLevel": 1,
+      "workUnit": null,
+      "importStatus": {
+        "status": "OK",
+        "errorMessage": null
+      },
+      "imported": true,
       "continuous": false,
-      "sourceFileUid": "WGbGQ2PItUWr25Czekew03"
+      "continuousJobInfo": null,
+      "originalFileDirectory": "",
+      "allWorkflowStepsSplit": true,
+      "serverTaskId": "W4qhPzme78syUyOq_dc11"
     },
     {
       "uid": "GGSvJ8y8VwWX29q3K3Axa1",
+      "innerId": "88",
       "status": "NEW",
       "providers": [],
+      "sourceLang": "en_us",
       "targetLang": "fr",
       "workflowLevel": 1,
       "workflowStep": {
         "name": "Translation",
         "id": "225677",
-        "uid": "Vm1j1nqsDSxM343cSZb17g",
         "order": 10,
-        "lqaEnabled": true
+        "workflowLevel": 1
       },
       "filename": "service-accounts.ui.en.json",
       "fullFilename": "service-accounts.ui.en.json",
       "dateDue": null,
-      "dateCreated": "2026-12-21T05:26:33+0000",
+      "wordsCount": 565,
+      "beginIndex": 0,
+      "endIndex": 98,
+      "isParentJobSplit": false,
       "updateSourceDate": null,
-      "imported": false,
-      "jobAssignedEmailTemplate": null,
-      "notificationIntervalInMinutes": 0,
+      "updateTargetDate": null,
+      "dateCreated": "2026-12-21T05:26:33+0000",
+      "jobReference": {
+        "uid": "KR12OELjb6gt9i1eKbu6Ed",
+        "filename": "service-accounts.ui.en.json",
+        "fullFilename": "service-accounts.ui.en.json"
+      },
+      "project": {
+        "name": "hcc-ui",
+        "uid": "LFsYhKphLpXQ0WWa47VZ19"
+      },
+      "lastWorkflowLevel": 1,
+      "workUnit": null,
+      "importStatus": {
+        "status": "OK",
+        "errorMessage": null
+      },
+      "imported": true,
       "continuous": false,
-      "sourceFileUid": "WGbGQ2PItUWr25Czekew03"
+      "continuousJobInfo": null,
+      "originalFileDirectory": "",
+      "allWorkflowStepsSplit": true,
+      "serverTaskId": "eTs1Q0dAuMn9ybaH1_dc12"
     },
     {
       "uid": "RhAG02P8qWhO2Wo40FYU1t",
+      "innerId": "89",
       "status": "NEW",
       "providers": [],
+      "sourceLang": "en_us",
       "targetLang": "ko",
       "workflowLevel": 1,
       "workflowStep": {
         "name": "Translation",
         "id": "225677",
-        "uid": "Vm1j1nqsDSxM343cSZb17g",
         "order": 10,
-        "lqaEnabled": true
+        "workflowLevel": 1
       },
       "filename": "service-accounts.ui.en.json",
       "fullFilename": "service-accounts.ui.en.json",
       "dateDue": null,
-      "dateCreated": "2026-12-21T05:26:33+0000",
+      "wordsCount": 565,
+      "beginIndex": 0,
+      "endIndex": 98,
+      "isParentJobSplit": false,
       "updateSourceDate": null,
-      "imported": false,
-      "jobAssignedEmailTemplate": null,
-      "notificationIntervalInMinutes": 0,
+      "updateTargetDate": null,
+      "dateCreated": "2026-12-21T05:26:33+0000",
+      "jobReference": {
+        "uid": "IVO8qdk73WX2597C1t1ig8",
+        "filename": "service-accounts.ui.en.json",
+        "fullFilename": "service-accounts.ui.en.json"
+      },
+      "project": {
+        "name": "hcc-ui",
+        "uid": "LFsYhKphLpXQ0WWa47VZ19"
+      },
+      "lastWorkflowLevel": 1,
+      "workUnit": null,
+      "importStatus": {
+        "status": "OK",
+        "errorMessage": null
+      },
+      "imported": true,
       "continuous": false,
-      "sourceFileUid": "WGbGQ2PItUWr25Czekew03"
+      "continuousJobInfo": null,
+      "originalFileDirectory": "",
+      "allWorkflowStepsSplit": true,
+      "serverTaskId": "WK1FEF4LzhB4N5BR0_dc11"
     },
     {
       "uid": "7qzqIoDP1kNqlGTQ1H0Cjv",
+      "innerId": "90",
       "status": "NEW",
       "providers": [],
+      "sourceLang": "en_us",
       "targetLang": "ja",
       "workflowLevel": 1,
       "workflowStep": {
         "name": "Translation",
         "id": "225677",
-        "uid": "Vm1j1nqsDSxM343cSZb17g",
         "order": 10,
-        "lqaEnabled": true
+        "workflowLevel": 1
       },
       "filename": "service-accounts.ui.en.json",
       "fullFilename": "service-accounts.ui.en.json",
       "dateDue": null,
-      "dateCreated": "2026-12-21T05:26:33+0000",
+      "wordsCount": 565,
+      "beginIndex": 0,
+      "endIndex": 98,
+      "isParentJobSplit": false,
       "updateSourceDate": null,
-      "imported": false,
-      "jobAssignedEmailTemplate": null,
-      "notificationIntervalInMinutes": 0,
+      "updateTargetDate": null,
+      "dateCreated": "2026-12-21T05:26:33+0000",
+      "jobReference": {
+        "uid": "OaMu0QnmSriN2afVEPk0d6",
+        "filename": "service-accounts.ui.en.json",
+        "fullFilename": "service-accounts.ui.en.json"
+      },
+      "project": {
+        "name": "hcc-ui",
+        "uid": "LFsYhKphLpXQ0WWa47VZ19"
+      },
+      "lastWorkflowLevel": 1,
+      "workUnit": null,
+      "importStatus": {
+        "status": "OK",
+        "errorMessage": null
+      },
+      "imported": true,
       "continuous": false,
-      "sourceFileUid": "WGbGQ2PItUWr25Czekew03"
+      "continuousJobInfo": null,
+      "originalFileDirectory": "",
+      "allWorkflowStepsSplit": true,
+      "serverTaskId": "rM9KxKhPfOwyUyOq_dc11"
     }
   ],
   "warningCount": 0,
