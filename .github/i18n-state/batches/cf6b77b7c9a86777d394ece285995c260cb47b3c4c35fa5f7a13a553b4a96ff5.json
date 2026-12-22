@@ -247,10 +247,18 @@
       "phase": "pending"
     },
     "ja": {
-      "phase": "exporting",
+      "phase": "pr-created",
       "toolingCommitShas": [
         "01e16ae206f27989aec3d1e0d95ba057b0275e37"
-      ]
+      ],
+      "validationErrors": [],
+      "validationWarnings": [],
+      "pullRequestBodyDigest": "a521e38e15adf1227ee3732709f8d43b8cde9cd7c01bd0abf63a3a9920532062",
+      "pullRequestUrl": "https://github.com/RedHatInsights/service-accounts/pull/247",
+      "pullRequestBranch": "i18n/phrase-cf6b77b7c9a86777-ja",
+      "pullRequestBatchKey": "cf6b77b7c9a86777d394ece285995c260cb47b3c4c35fa5f7a13a553b4a96ff5",
+      "pullRequestAssigneesPending": true,
+      "toolingCommitSha": "01e16ae206f27989aec3d1e0d95ba057b0275e37"
     },
     "ko": {
       "phase": "pending"
