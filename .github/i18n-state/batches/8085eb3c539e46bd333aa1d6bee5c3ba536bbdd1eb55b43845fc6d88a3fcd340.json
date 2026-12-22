@@ -297,7 +297,8 @@
       "pullRequestAssignees": [
         "aferd",
         "platex-rehor-bot"
-      ]
+      ],
+      "pullRequestSupersededCheckedAt": "2026-12-22T05:27:16.410Z"
     },
     "ko": {
       "phase": "pr-created",
