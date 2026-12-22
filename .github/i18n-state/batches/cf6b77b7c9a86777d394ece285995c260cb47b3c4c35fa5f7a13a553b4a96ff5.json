@@ -257,8 +257,11 @@
       "pullRequestUrl": "https://github.com/RedHatInsights/service-accounts/pull/247",
       "pullRequestBranch": "i18n/phrase-cf6b77b7c9a86777-ja",
       "pullRequestBatchKey": "cf6b77b7c9a86777d394ece285995c260cb47b3c4c35fa5f7a13a553b4a96ff5",
-      "pullRequestAssigneesPending": true,
-      "toolingCommitSha": "01e16ae206f27989aec3d1e0d95ba057b0275e37"
+      "toolingCommitSha": "01e16ae206f27989aec3d1e0d95ba057b0275e37",
+      "pullRequestAssignees": [
+        "aferd",
+        "platex-rehor-bot"
+      ]
     },
     "ko": {
       "phase": "pending"
