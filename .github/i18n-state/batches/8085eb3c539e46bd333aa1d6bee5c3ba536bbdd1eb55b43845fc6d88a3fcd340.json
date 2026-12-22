@@ -345,7 +345,8 @@
       "pullRequestAssignees": [
         "aferd",
         "platex-rehor-bot"
-      ]
+      ],
+      "pullRequestSupersededCheckedAt": "2026-12-22T12:30:27.318Z"
     }
   },
   "importAsyncRequestId": "1916244699"
