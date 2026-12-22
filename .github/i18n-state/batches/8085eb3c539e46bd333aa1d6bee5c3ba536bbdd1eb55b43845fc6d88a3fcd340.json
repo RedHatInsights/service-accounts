@@ -298,7 +298,20 @@
         "aferd",
         "platex-rehor-bot"
       ],
-      "pullRequestSupersededCheckedAt": "2026-12-22T05:27:16.410Z"
+      "pullRequestSupersededCheckedAt": "2026-12-22T05:27:16.410Z",
+      "pullRequestSupersededNoticePosted": true,
+      "pullRequestSupersededDivergentIds": [
+        "serviceAccounts.create.button.cancel",
+        "serviceAccounts.create.namePopoverBody",
+        "serviceAccounts.delete.button.cancel",
+        "serviceAccounts.reset.button.cancel",
+        "serviceAccounts.token.create.cancel",
+        "serviceAccounts.token.create.error",
+        "serviceAccounts.token.create.unavailable",
+        "serviceAccounts.token.create.unexpectedResponse",
+        "serviceAccounts.token.reset.error",
+        "serviceAccounts.token.reset.unexpectedResponse"
+      ]
     },
     "ko": {
       "phase": "pr-created",
