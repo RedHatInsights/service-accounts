@@ -346,7 +346,9 @@
         "aferd",
         "platex-rehor-bot"
       ],
-      "pullRequestSupersededCheckedAt": "2026-12-22T12:30:27.318Z"
+      "pullRequestSupersededCheckedAt": "2026-12-22T12:30:27.318Z",
+      "pullRequestSupersededNoticePosted": true,
+      "pullRequestSupersededReviewerCommits": true
     }
   },
   "importAsyncRequestId": "1916244699"
