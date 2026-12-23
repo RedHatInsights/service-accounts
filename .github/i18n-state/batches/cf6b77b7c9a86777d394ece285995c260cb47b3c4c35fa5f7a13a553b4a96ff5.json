@@ -266,10 +266,18 @@
   "warningCount": 0,
   "locales": {
     "fr": {
-      "phase": "exporting",
+      "phase": "pr-created",
       "toolingCommitShas": [
         "ccbb8559d789d08cfb57eba9728718b65db219e3"
-      ]
+      ],
+      "validationErrors": [],
+      "validationWarnings": [],
+      "pullRequestBodyDigest": "bcfd22ab9d7b54efa6dec794ff2aa06911e8573271ca0c82fece3d66910815d0",
+      "pullRequestUrl": "https://github.com/RedHatInsights/service-accounts/pull/250",
+      "pullRequestBranch": "i18n/phrase-cf6b77b7c9a86777-fr",
+      "pullRequestBatchKey": "cf6b77b7c9a86777d394ece285995c260cb47b3c4c35fa5f7a13a553b4a96ff5",
+      "pullRequestAssigneesPending": true,
+      "toolingCommitSha": "ccbb8559d789d08cfb57eba9728718b65db219e3"
     },
     "ja": {
       "phase": "pr-created",
