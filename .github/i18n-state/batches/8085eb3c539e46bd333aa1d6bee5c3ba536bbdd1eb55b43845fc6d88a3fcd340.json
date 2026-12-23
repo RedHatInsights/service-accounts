@@ -329,7 +329,8 @@
         "aferd",
         "platex-rehor-bot"
       ],
-      "pullRequestSupersededCheckedAt": "2026-12-23T05:26:50.555Z"
+      "pullRequestSupersededCheckedAt": "2026-12-23T05:26:50.555Z",
+      "pullRequestSupersededNoticePosted": true
     },
     "zh_cn": {
       "phase": "pr-created",
